@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🐻 熊先生音樂練習・遊戲二號：節奏小達人</title>
+  <style>
+    :root {
+      --bg-top: #fff8ec;
+      --bg-bottom: #fef1d6;
+      --card-bg: #ffffff;
+      --ink: #3c2a21;
+      --muted: #7a6255;
+      --border: #ecd9c0;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --blue: #2563eb;
+      --shadow: 0 8px 24px rgba(108, 70, 32, 0.1);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      overflow-x: hidden;
+    }
+
+    /* 純黑無區分模式 */
+    body.mono-mode {
+      --accent: #222222;
+      --accent-dark: #000000;
+    }
+    body.mono-mode .learn-card,
+    body.mono-mode .setting-rhythm-card,
+    body.mono-mode .palette-btn {
+      border-color: #333333 !important;
+      background: #ffffff !important;
+      color: #111111 !important;
+    }
+    body.mono-mode .setting-rhythm-card.selected {
+      background: #f3f4f6 !important;
+      box-shadow: 0 0 0 3px #111111 !important;
+    }
+    body.mono-mode .setting-rhythm-card .card-check {
+      background: #111111 !important;
+    }
+    body.mono-mode .learn-badge {
+      background: #111111 !important;
+      color: #ffffff !important;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 頂部標題與工具列 */
+    .top-bar {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(17px, 2.5vw, 22px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 2px solid var(--border);
+      background: #fffaf2;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:hover {
+      background: #fef3c7;
+      border-color: var(--accent);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+
+    .settings-trigger {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      border-color: #4338ca;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .settings-trigger:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      border-color: #3730a3;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #f5ebd9;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 模式導覽分頁 */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--border);
+      background: var(--card-bg);
+      color: var(--muted);
+      border-radius: 16px;
+      padding: 11px 8px;
+      font-size: clamp(13px, 1.8vw, 15px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 4px 10px rgba(108, 70, 32, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #ffffff;
+      border-color: #d97706;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+      transform: translateY(-1px);
+    }
+
+    body.mono-mode .tab-btn.active {
+      background: #1f2937;
+      border-color: #000000;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 🐻 小熊集星加油站（全局顯示對錯與 20 題進度） */
+    .bear-status-panel {
+      background: linear-gradient(135deg, #fffdf7 0%, #fff4db 100%);
+      border: 2.5px solid #f3d299;
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bear-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .bear-avatar-wrap {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bear-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      transition: transform 0.2s ease;
+    }
+
+    .bear-avatar-wrap.state-correct .bear-svg {
+      animation: bearJump 0.55s ease;
+    }
+
+    .bear-avatar-wrap.state-wrong .bear-svg {
+      animation: bearShake 0.45s ease;
+    }
+
+    @keyframes bearJump {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.1) translateY(-10px) rotate(-3deg); }
+      65% { transform: scale(1.05) translateY(-4px) rotate(3deg); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    @keyframes bearShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-4deg); }
+      40% { transform: translateX(7px) rotate(4deg); }
+      60% { transform: translateX(-5px) rotate(-2deg); }
+      80% { transform: translateX(5px) rotate(2deg); }
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.35); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .bear-star-new {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bear-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .bear-speech {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid #f0d7b0;
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      width: fit-content;
+      max-width: 100%;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .bear-speech.mood-correct {
+      background: var(--green-bg);
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .bear-speech.mood-wrong {
+      background: var(--red-bg);
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .progress-track-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 12px;
+      background: #efe2cc;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e2cca8;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #22c55e);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .bear-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 68px;
+    }
+
+    .stat-chip .stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .stat-chip .stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-chip.ok { border-color: #86efac; color: var(--green); background: #f0fdf4; }
+    .stat-chip.err { border-color: #fca5a5; color: var(--red); background: #fef2f2; }
+    .stat-chip.star { border-color: #fcd34d; color: #b45309; background: #fffbeb; }
+
+    .reset-mini-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .reset-mini-btn:hover {
+      background: #fef3c7;
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    /* 主遊戲卡片 */
+    .stage-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #fde68a;
+    }
+
+    /* 模式一：認識節奏圖卡 */
+    .learn-section-label {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--muted);
+      margin: 4px 0 -4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .learn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .learn-rest-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .learn-card {
+      border: 3px solid #f59e0b;
+      background: #fffdf8;
+      border-radius: 20px;
+      padding: 14px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+      touch-action: manipulation;
+    }
+
+    .learn-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .learn-card:active,
+    .learn-card.playing {
+      transform: scale(0.97);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    }
+
+    .learn-card.rest-card {
+      min-width: 240px;
+      max-width: 320px;
+      width: 100%;
+    }
+
+    .learn-svg-box {
+      width: 100%;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .learn-name {
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .learn-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .learn-syllable {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* 節奏譜容器 */
+    .staff-container {
+      background: #fffdf9;
+      border: 2.5px solid #ead7bc;
+      border-radius: 18px;
+      padding: 12px 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .staff-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 拍點指示燈 */
+    .beat-lights {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-height: 36px;
+    }
+
+    .beat-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #f3e8d6;
+      border: 2.5px solid #dfcaa8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--muted);
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .beat-dot.strong {
+      border-color: #f59e0b;
+    }
+
+    .beat-dot.lit {
+      background: #f59e0b;
+      color: #ffffff;
+      border-color: #b45309;
+      transform: scale(1.18);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.55);
+    }
+
+    .beat-dot.lit-go {
+      background: #22c55e;
+      color: #ffffff;
+      border-color: #15803d;
+      transform: scale(1.18);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.55);
+    }
+
+    /* 控制按鈕列 */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-primary:hover { filter: brightness(1.04); }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      border: 2px solid var(--border);
+      background: #fffaf0;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary:hover {
+      background: #fef3c7;
+      border-color: var(--accent);
+    }
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 拍鼓區 */
+    .drum-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .drum-pad {
+      width: min(320px, 90%);
+      height: 118px;
+      border-radius: 28px;
+      border: 4px solid #b45309;
+      background: radial-gradient(circle at 50% 35%, #fef08a 0%, #f59e0b 65%, #d97706 100%);
+      color: #451a03;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 0 #92400e, 0 14px 24px rgba(146, 64, 14, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+      touch-action: manipulation;
+    }
+
+    .drum-pad:active,
+    .drum-pad.pressed {
+      transform: translateY(6px);
+      box-shadow: 0 4px 0 #92400e, 0 6px 12px rgba(146, 64, 14, 0.25);
+    }
+
+    .drum-sub {
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    .tap-feedback {
+      min-height: 28px;
+      font-size: 17px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .inst-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* 聽節奏選譜選項 */
+    .listen-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .listen-option-card {
+      border: 3px solid var(--border);
+      background: #fffdf9;
+      border-radius: 18px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+      text-align: left;
+      width: 100%;
+      touch-action: manipulation;
+    }
+
+    .listen-option-card:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #fffbeb;
+      transform: translateX(3px);
+    }
+
+    .listen-option-card:disabled {
+      cursor: default;
+    }
+
+    .listen-option-card.opt-correct {
+      border-color: #16a34a;
+      background: #dcfce7;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+
+    .listen-option-card.opt-wrong {
+      border-color: #dc2626;
+      background: #fee2e2;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+    }
+
+    .option-letter {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-svg-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 節奏小作曲家 */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+      gap: 8px;
+    }
+
+    .palette-btn {
+      border: 2.5px solid var(--border);
+      background: #fffdf8;
+      border-radius: 16px;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .palette-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .palette-btn:active {
+      transform: scale(0.95);
+    }
+
+    .palette-svg {
+      width: 72px;
+      height: 52px;
+    }
+
+    .palette-name {
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .palette-beats {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* 設定與結算彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 20, 10, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border: 3px solid var(--border);
+      border-radius: 24px;
+      width: min(680px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #f3e8d6;
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .modal-close {
+      border: none;
+      background: #f3e8d6;
+      color: var(--ink);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .setting-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-label {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .time-sig-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-sig-btn {
+      border: 2.5px solid var(--border);
+      background: #fffaf2;
+      border-radius: 14px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-weight: 900;
+      color: var(--ink);
+      transition: all 0.15s;
+    }
+
+    .time-sig-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .time-sig-num { font-size: 20px; }
+    .time-sig-type { font-size: 11px; color: var(--muted); }
+
+    /* 設定視窗 3x3 節奏圖卡 */
+    .setting-rhythm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .setting-rhythm-card {
+      position: relative;
+      border: 2.5px solid var(--border);
+      background: #fffdf9;
+      border-radius: 16px;
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .setting-rhythm-card.selected {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+
+    .setting-rhythm-card:not(.selected) {
+      opacity: 0.55;
+      filter: grayscale(0.4);
+    }
+
+    .setting-rhythm-card.shake {
+      animation: bearShake 0.4s ease;
+    }
+
+    .card-check {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #d1d5db;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .setting-rhythm-card.selected .card-check {
+      background: #16a34a;
+    }
+
+    .tempo-slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #fffaf2;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .tempo-slider {
+      width: 100%;
+      accent-color: #f59e0b;
+      height: 8px;
+      cursor: pointer;
+    }
+
+    /* 20 題結算彈窗 */
+    .summary-box {
+      text-align: center;
+      align-items: center;
+      max-width: 480px;
+    }
+
+    .summary-bear-wrap {
+      width: 150px;
+      height: 150px;
+      margin: 4px auto;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .summary-stat {
+      border-radius: 16px;
+      padding: 12px 8px;
+      border: 2px solid var(--border);
+      background: #fffaf2;
+    }
+
+    .summary-stat.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .summary-stat.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .summary-stat.star { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+
+    .summary-num { font-size: 28px; font-weight: 900; }
+    .summary-lbl { font-size: 12px; font-weight: 800; }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1050;
+    }
+
+    /* 響應式微調 */
+    @media (max-width: 720px) {
+      .mode-tabs { grid-template-columns: repeat(2, 1fr); }
+      .learn-grid { grid-template-columns: repeat(2, 1fr); }
+      .setting-rhythm-grid { grid-template-columns: repeat(2, 1fr); }
+      .time-sig-grid { grid-template-columns: repeat(2, 1fr); }
+      .bear-avatar-wrap { width: 82px; height: 82px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- 頂部導覽與控制列 -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge">🐻</div>
+        <div>
+          <h1 class="brand-title">熊先生音樂練習・節奏小達人</h1>
+          <div class="brand-sub" id="statusSummaryLine">遊戲二號 ｜ 4/4 拍 ｜ 80 BPM ｜ 1 小節</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="seg-group hidden" id="measureSwitcher" title="選擇練習小節數">
+          <button type="button" class="seg-btn active" data-measures="1" onclick="setMeasureCount(1)">1 小節</button>
+          <button type="button" class="seg-btn" data-measures="2" onclick="setMeasureCount(2)">2 小節</button>
+          <button type="button" class="seg-btn" data-measures="4" onclick="setMeasureCount(4)">4 小節</button>
+        </div>
+
+        <button type="button" class="pill-btn" id="monoToggleBtn" onclick="toggleMonoMode()">🌈 彩虹輔助</button>
+        <button type="button" class="pill-btn active" id="hintToggleBtn" onclick="toggleHintMode()">👀 口訣開</button>
+        <button type="button" class="pill-btn settings-trigger" onclick="openSettingsModal()">⚙️ 設定</button>
+      </div>
+    </header>
+
+    <!-- 四大模式切換 -->
+    <nav class="mode-tabs">
+      <button type="button" class="tab-btn active" id="tab-learn" onclick="switchMode('learn')">📖 認識節奏圖卡</button>
+      <button type="button" class="tab-btn" id="tab-tap" onclick="switchMode('tap')">🥁 跟著拍節奏</button>
+      <button type="button" class="tab-btn" id="tab-listen" onclick="switchMode('listen')">👂 聽節奏選譜</button>
+      <button type="button" class="tab-btn" id="tab-create" onclick="switchMode('create')">🎨 節奏小作曲家</button>
+    </nav>
+
+    <!-- 🐻 全局小熊集星加油站（顯示按對/按錯、小熊身上星星、20 題進度） -->
+    <section class="bear-status-panel" aria-label="熊先生集星加油站">
+      <div class="bear-left">
+        <div class="bear-avatar-wrap" id="bearAvatarWrap">
+          <!-- SVG 由 renderBearCompanion() 動態繪製，星星直接長在小熊肚子上 -->
+          <svg id="bearMascotSvg" class="bear-svg" viewBox="0 0 120 120"></svg>
+        </div>
+        <div class="bear-info">
+          <div class="bear-speech" id="bearSpeech">🐻 哈囉！答對一題我身上會多一顆星星，答錯會少一顆喔！</div>
+          <div class="progress-track-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="challengeProgressFill"></div>
+            </div>
+            <div class="progress-label" id="challengeProgressText">第 0 / 20 題</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bear-stats">
+        <div class="stat-chip ok">
+          <span class="stat-val" id="statCorrectVal">0</span>
+          <span class="stat-lbl">✅ 答對</span>
+        </div>
+        <div class="stat-chip err">
+          <span class="stat-val" id="statWrongVal">0</span>
+          <span class="stat-lbl">❌ 答錯</span>
+        </div>
+        <div class="stat-chip star">
+          <span class="stat-val" id="statStarVal">0</span>
+          <span class="stat-lbl">⭐ 小熊星星</span>
+        </div>
+        <button type="button" class="reset-mini-btn" onclick="resetChallenge(true)" title="重新開始 20 題挑戰">🔄 重置</button>
+      </div>
+    </section>
+
+    <!-- 模式一：認識節奏圖卡 -->
+    <main class="stage-card" id="section-learn">
+      <div class="section-head">
+        <h2 class="section-title">📖 認識節奏圖卡（點點看聽聲音！）</h2>
+        <div class="action-row">
+          <button type="button" class="btn-secondary" onclick="playAllLearnNotes()">🎵 輪流聽音符</button>
+        </div>
+      </div>
+
+      <div class="learn-section-label">🎵 音符家族（溫暖中低音示範）</div>
+      <div class="learn-grid" id="learnNotesGrid"></div>
+
+      <div class="learn-section-label">🤫 休止符（安靜一拍，聽聽看「噓—」的氣音）</div>
+      <div class="learn-rest-row" id="learnRestRow"></div>
+    </main>
+
+    <!-- 模式二：跟著拍節奏 -->
+    <main class="stage-card hidden" id="section-tap">
+      <div class="section-head">
+        <h2 class="section-title">🥁 跟著拍節奏</h2>
+        <span class="info-pill" id="tapRuleBadge">預備拍後開始 ｜ 第一拍不出現休止符</span>
+      </div>
+
+      <div class="staff-container">
+        <svg id="tapStaffSvg" class="staff-svg" viewBox="0 0 820 150"></svg>
+      </div>
+
+      <div class="beat-lights" id="tapBeatLights"></div>
+
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="tapStartBtn" onclick="startTapRoundFlow(false)">▶ 開始（預備拍＋換我拍）</button>
+        <button type="button" class="btn-secondary" id="tapDemoBtn" onclick="startTapRoundFlow(true)">👂 先聽示範</button>
+        <button type="button" class="btn-secondary" onclick="generateTapQuestion()">🎲 換一題</button>
+      </div>
+
+      <div class="inst-row" id="instrumentRow">
+        <button type="button" class="pill-btn active" data-inst="snare" onclick="selectInstrument('snare')">🥁 小鼓</button>
+        <button type="button" class="pill-btn" data-inst="wood" onclick="selectInstrument('wood')">🪵 木魚</button>
+        <button type="button" class="pill-btn" data-inst="clap" onclick="selectInstrument('clap')">👏 拍手</button>
+        <button type="button" class="pill-btn" data-inst="tambourine" onclick="selectInstrument('tambourine')">🪘 鈴鼓</button>
+      </div>
+
+      <div class="drum-zone">
+        <div class="tap-feedback" id="tapFeedback">按下「▶ 開始」並聽完預備拍後，點擊大鼓或按鍵盤空白鍵！</div>
+        <button type="button" class="drum-pad" id="drumPadBtn">
+          <span>🥁 拍這裡！</span>
+          <span class="drum-sub">（電腦也可以按空白鍵 Space）</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 模式三：聽節奏選譜 -->
+    <main class="stage-card hidden" id="section-listen">
+      <div class="section-head">
+        <h2 class="section-title">👂 聽節奏選譜</h2>
+        <span class="info-pill">按下「開始聽題」會先給預備拍再播放題目</span>
+      </div>
+
+      <div class="beat-lights" id="listenBeatLights"></div>
+
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="listenPlayBtn" onclick="playListenQuestion()">▶ 開始聽題（含預備拍）</button>
+      </div>
+
+      <div class="tap-feedback" id="listenFeedback">準備好了嗎？點擊上方綠色按鈕聽節奏，再選出正確的譜！</div>
+
+      <div class="listen-options" id="listenOptionsContainer"></div>
+    </main>
+
+    <!-- 模式四：節奏小作曲家 -->
+    <main class="stage-card hidden" id="section-create">
+      <div class="section-head">
+        <h2 class="section-title">🎨 節奏小作曲家</h2>
+        <span class="info-pill" id="composerStatusPill">已排 0 / 4 拍</span>
+      </div>
+
+      <div class="staff-container">
+        <svg id="composerStaffSvg" class="staff-svg" viewBox="0 0 820 150"></svg>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="composerPlayBtn" onclick="playComposerRhythm()">▶ 播放我的節奏</button>
+        <button type="button" class="btn-secondary" id="composerPracticeBtn" onclick="sendComposerToTap()">🥁 跟著拍一次</button>
+        <button type="button" class="btn-secondary" onclick="undoComposerToken()">↩ 退回一個</button>
+        <button type="button" class="btn-secondary" onclick="clearComposerTokens()">🗑️ 全部清空</button>
+      </div>
+
+      <div class="tap-feedback" id="composerFeedback">點選下方的節奏積木，拼出屬於你的專屬節奏吧！</div>
+
+      <div class="palette-grid" id="composerPalette"></div>
+    </main>
+  </div>
+
+  <!-- ⚙️ 設定視窗 -->
+  <div class="modal-backdrop hidden" id="settingsModal" onclick="handleBackdropClose(event, 'settingsModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">⚙️ 節奏練習設定</h3>
+        <button type="button" class="modal-close" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <!-- 1. 拍號選擇 -->
+      <div class="setting-block">
+        <div class="setting-label">
+          <span>1. 拍號選擇（單拍子 ／ 複拍子）</span>
+        </div>
+        <div class="time-sig-grid" id="timeSigGrid">
+          <button type="button" class="time-sig-btn" data-ts="2/4" onclick="setTimeSignature('2/4')">
+            <span class="time-sig-num">2/4</span>
+            <span class="time-sig-type">單拍子（2 拍）</span>
+          </button>
+          <button type="button" class="time-sig-btn" data-ts="3/4" onclick="setTimeSignature('3/4')">
+            <span class="time-sig-num">3/4</span>
+            <span class="time-sig-type">單拍子（3 拍）</span>
+          </button>
+          <button type="button" class="time-sig-btn active" data-ts="4/4" onclick="setTimeSignature('4/4')">
+            <span class="time-sig-num">4/4</span>
+            <span class="time-sig-type">單拍子（4 拍）</span>
+          </button>
+          <button type="button" class="time-sig-btn" data-ts="6/8" onclick="setTimeSignature('6/8')">
+            <span class="time-sig-num">6/8</span>
+            <span class="time-sig-type">複拍子（6 八分）</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. 勾選要出現的拍子種類（3x3 互動圖卡） -->
+      <div class="setting-block">
+        <div class="setting-label">
+          <span>2. 勾選要出現的拍子種類（點擊圖卡切換）</span>
+          <span style="font-size:12px; color:var(--muted);" id="rhythmWarningText">至少保留 1 種音符</span>
+        </div>
+        <div class="setting-rhythm-grid" id="settingRhythmGrid"></div>
+      </div>
+
+      <!-- 3. 節奏速度調整 -->
+      <div class="setting-block">
+        <div class="setting-label">
+          <span>3. 節奏速度（BPM）</span>
+          <span id="tempoDisplayVal" style="color:var(--accent-dark);">80 BPM</span>
+        </div>
+        <div class="tempo-slider-wrap">
+          <input type="range" class="tempo-slider" id="tempoSlider" min="50" max="130" step="5" value="80" oninput="setTempo(Number(this.value))" />
+          <div class="action-row">
+            <button type="button" class="pill-btn" onclick="setTempo(65)">🐢 慢 (65)</button>
+            <button type="button" class="pill-btn" onclick="setTempo(80)">🐻 中 (80)</button>
+            <button type="button" class="pill-btn" onclick="setTempo(100)">🐇 快 (100)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row" style="margin-top:4px;">
+        <button type="button" class="btn-primary" onclick="closeSettingsModal()">✓ 套用設定並返回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🏆 20 題挑戰完成結算彈窗 -->
+  <div class="modal-backdrop hidden" id="summaryModal">
+    <div class="modal-box summary-box">
+      <h2 style="margin:0; font-size:24px; font-weight:900;">🎉 20 題節奏挑戰完成！</h2>
+      <div class="summary-bear-wrap">
+        <svg id="summaryBearSvg" class="bear-svg" viewBox="0 0 120 120"></svg>
+      </div>
+      <div id="summaryMessage" style="font-size:16px; font-weight:800; color:var(--ink);"></div>
+
+      <div class="summary-grid">
+        <div class="summary-stat ok">
+          <div class="summary-num" id="sumCorrect">0</div>
+          <div class="summary-lbl">✅ 總共答對</div>
+        </div>
+        <div class="summary-stat err">
+          <div class="summary-num" id="sumWrong">0</div>
+          <div class="summary-lbl">❌ 總共答錯</div>
+        </div>
+        <div class="summary-stat star">
+          <div class="summary-num" id="sumStars">0</div>
+          <div class="summary-lbl">⭐ 小熊星星</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" style="margin-top:8px;" onclick="restartAfterSummary()">🔄 再挑戰 20 題</button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       第 1 區：核心資料與全域狀態
+       ===================================================================== */
+    const TOTAL_QUESTIONS = 20;
+
+    const TIME_SIGS = {
+      '2/4': { label: '2/4', top: '2', bottom: '4', beats: 2, countIn: 2, isCompound: false },
+      '3/4': { label: '3/4', top: '3', bottom: '4', beats: 3, countIn: 3, isCompound: false },
+      '4/4': { label: '4/4', top: '4', bottom: '4', beats: 4, countIn: 4, isCompound: false },
+      '6/8': { label: '6/8', top: '6', bottom: '8', beats: 3, countIn: 6, isCompound: true }
+    };
+
+    // 9 種完整節奏種類（含四個一組的十六分音符）
+    const TOKENS = {
+      q:   { key: 'q',   name: '四分音符',       beats: 1, hits: [0],                   syllable: 'Ta',        color: '#ef4444', isRest: false },
+      e2:  { key: 'e2',  name: '八分音符(2個)',  beats: 1, hits: [0, 0.5],              syllable: 'Ti-ti',     color: '#f59e0b', isRest: false },
+      h:   { key: 'h',   name: '二分音符',       beats: 2, hits: [0],                   syllable: 'Ta-a',      color: '#3b82f6', isRest: false },
+      dqe: { key: 'dqe', name: '附點四分+八分',  beats: 2, hits: [0, 1.5],              syllable: 'Ta-i ti',   color: '#8b5cf6', isRest: false },
+      r:   { key: 'r',   name: '四分休止符',     beats: 1, hits: [],                    syllable: '噓',        color: '#64748b', isRest: true  },
+      t3:  { key: 't3',  name: '三連音',         beats: 1, hits: [0, 1/3, 2/3],         syllable: 'Tri-o-la',  color: '#10b981', isRest: false },
+      e16: { key: 'e16', name: '前八後十六',     beats: 1, hits: [0, 0.5, 0.75],        syllable: 'Ti-tiri',   color: '#ec4899', isRest: false },
+      '16e': { key: '16e', name: '前十六後八',   beats: 1, hits: [0, 0.25, 0.5],        syllable: 'Tiri-ti',   color: '#06b6d4', isRest: false },
+      s4:  { key: 's4',  name: '十六分音符(4個)', beats: 1, hits: [0, 0.25, 0.5, 0.75], syllable: 'Tiri-tiri', color: '#f97316', isRest: false }
+    };
+
+    const TOKEN_ORDER = ['q', 'e2', 'h', 'dqe', 'r', 't3', 'e16', '16e', 's4'];
+
+    // 認識節奏圖卡（4 種音符 + 僅保留四分休止符）
+    const LEARN_NOTE_CARDS = [
+      { key: 'h',  title: '二分音符',       badge: '2 拍',      syllable: 'Ta — a（長音 2 拍）',   color: '#3b82f6', demoFreq: 261.63 },
+      { key: 'q',  title: '四分音符',       badge: '1 拍',      syllable: 'Ta（穩穩 1 拍）',       color: '#ef4444', demoFreq: 293.66 },
+      { key: 'e2', title: '八分音符',       badge: '一拍 2 個', syllable: 'Ti - ti（一拍打兩下）', color: '#f59e0b', demoFreq: 329.63 },
+      { key: 's4', title: '十六分音符',     badge: '一拍 4 個', syllable: 'Tiri - tiri（四個一組）', color: '#f97316', demoFreq: 349.23 }
+    ];
+
+    const LEARN_REST_CARD = {
+      key: 'r', title: '四分休止符', badge: '安靜 1 拍', syllable: '噓—（嘴巴輕輕噓一拍）', color: '#64748b'
+    };
+
+    const state = {
+      mode: 'learn',            // 'learn' | 'tap' | 'listen' | 'create'
+      timeSig: '4/4',
+      measureCount: 1,          // 1 | 2 | 4
+      bpm: 80,
+      monoMode: false,
+      showHints: true,
+      instrument: 'snare',
+      enabledTokens: new Set(['q', 'e2', 'h', 'r']),
+
+      // 20 題挑戰與小熊星星狀態
+      questionCount: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      bearStars: 0,
+      bearMood: 'idle',         // 'idle' | 'correct' | 'wrong'
+      bearJustGainedStar: false,
+
+      // 跟著拍節奏狀態
+      tapMeasures: [],
+      tapPhase: 'idle',         // 'idle' | 'demo' | 'countin' | 'play' | 'done'
+      tapStartTime: 0,
+      tapExpectedEvents: [],
+      tapMissCount: 0,
+      tapAnimFrameId: null,
+
+      // 聽節奏選譜狀態
+      listenChoices: [],
+      listenAnswerIdx: 0,
+      listenLocked: false,
+      listenHasPlayed: false,
+
+      // 節奏小作曲家狀態
+      composerTokens: []
+    };
+
+    let audioCtx = null;
+    let activeTimers = [];
+    let nextRoundTimerId = null;
+    let fireworksAnimId = null;
+
+    /* =====================================================================
+       第 2 區：Web Audio API 音效引擎（溫暖中低音 + 明顯「噓」氣音 + 打擊樂）
+       ===================================================================== */
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function runWhenAudioReady(callback) {
+      const ctx = ensureAudio();
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => callback()).catch(() => callback());
+      } else {
+        callback();
+      }
+    }
+
+    function getMsPerBeat() {
+      return (60 / state.bpm) * 1000;
+    }
+
+    function scheduleTimer(fn, delayMs) {
+      const id = setTimeout(fn, delayMs);
+      activeTimers.push(id);
+      return id;
+    }
+
+    function stopPlaybackAndTimers() {
+      activeTimers.forEach(id => clearTimeout(id));
+      activeTimers = [];
+      if (state.tapAnimFrameId) {
+        cancelAnimationFrame(state.tapAnimFrameId);
+        state.tapAnimFrameId = null;
+      }
+      clearBeatLights('tapBeatLights');
+      clearBeatLights('listenBeatLights');
+    }
+
+    function clearNextRoundTimer() {
+      if (nextRoundTimerId) {
+        clearTimeout(nextRoundTimerId);
+        nextRoundTimerId = null;
+      }
+    }
+
+    // 柔和節拍器
+    function playMetronomeClick(isStrong, volumeScale = 0.65) {
+      try {
+        const ctx = ensureAudio();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isStrong ? 920 : 660, now);
+        osc.frequency.exponentialRampToValueAtTime(isStrong ? 420 : 320, now + 0.045);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.26 * volumeScale, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      } catch (e) {}
+    }
+
+    // 柔和中低音示範音色（用於認識圖卡，不尖銳）
+    function playWarmNote(freq = 293.66, durationSec = 0.45) {
+      try {
+        const ctx = ensureAudio();
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const sub = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(freq * 0.5, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(950, now);
+        filter.Q.setValueAtTime(0.8, now);
+
+        const d = Math.max(0.14, durationSec);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.36, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + d * 0.65);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + d);
+
+        osc.connect(filter);
+        sub.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        sub.start(now);
+        osc.stop(now + d + 0.03);
+        sub.stop(now + d + 0.03);
+      } catch (e) {}
+    }
+
+    // 明顯親切的氣音「噓—」（雙層帶通濾波白噪音）
+    function playRestShush(durationSec = 0.55) {
+      try {
+        const ctx = ensureAudio();
+        const now = ctx.currentTime;
+        const dur = Math.max(0.35, durationSec);
+        const bufferSize = Math.floor(ctx.sampleRate * dur);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1);
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        // 模擬人聲「噓 (sh)」的共振峰 2200Hz + 3800Hz
+        const bp1 = ctx.createBiquadFilter();
+        bp1.type = 'bandpass';
+        bp1.frequency.setValueAtTime(2200, now);
+        bp1.Q.setValueAtTime(2.6, now);
+
+        const bp2 = ctx.createBiquadFilter();
+        bp2.type = 'bandpass';
+        bp2.frequency.setValueAtTime(3800, now);
+        bp2.Q.setValueAtTime(3.2, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.55, now + 0.06);
+        gain.gain.setValueAtTime(0.48, now + dur * 0.55);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        noise.connect(bp1);
+        noise.connect(bp2);
+        bp1.connect(gain);
+        bp2.connect(gain);
+        gain.connect(ctx.destination);
+
+        noise.start(now);
+        noise.stop(now + dur + 0.02);
+      } catch (e) {}
+    }
+
+    // 4 種打擊樂器合成
+    function playPercussion(type = state.instrument) {
+      try {
+        const ctx = ensureAudio();
+        const now = ctx.currentTime;
+
+        if (type === 'wood') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.07);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+          return;
+        }
+
+        if (type === 'clap') {
+          const bufLen = Math.floor(ctx.sampleRate * 0.14);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1400, now);
+          bp.Q.setValueAtTime(1.2, now);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.55, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+          src.stop(now + 0.14);
+          return;
+        }
+
+        if (type === 'tambourine') {
+          const bufLen = Math.floor(ctx.sampleRate * 0.16);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(4800, now);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          src.connect(hp);
+          hp.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+          src.stop(now + 0.16);
+          return;
+        }
+
+        // 預設小鼓 (snare)：中低音鼓身 + 響弦
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
+        oscGain.gain.setValueAtTime(0.5, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+
+        const bufLen = Math.floor(ctx.sampleRate * 0.11);
+        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1600, now);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.28, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        noise.connect(hp);
+        hp.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.11);
+      } catch (e) {}
+    }
+
+    function playCorrectChime() {
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((f, idx) => {
+        setTimeout(() => playWarmNote(f, 0.28), idx * 85);
+      });
+    }
+
+    function playWrongTone() {
+      playWarmNote(246.94, 0.18);
+      setTimeout(() => playWarmNote(220.0, 0.25), 140);
+    }
+
+    function playFanfare() {
+      const seq = [523.25, 659.25, 783.99, 1046.5];
+      seq.forEach((f, idx) => {
+        setTimeout(() => playWarmNote(f, idx === 3 ? 0.65 : 0.22), idx * 115);
+      });
+    }
+
+    /* =====================================================================
+       第 3 區：🐻 小熊集星加油站（小熊身上畫星星 + 20 題結算）
+       ===================================================================== */
+    // 20 顆星星在小熊肚子上的精準座標（整齊排列在溫暖的肚肚範圍內）
+    const BEAR_BELLY_STARS = [
+      { x: 60, y: 80 }, { x: 48, y: 82 }, { x: 72, y: 82 }, { x: 54, y: 90 }, { x: 66, y: 90 },
+      { x: 42, y: 90 }, { x: 78, y: 90 }, { x: 60, y: 98 }, { x: 48, y: 99 }, { x: 72, y: 99 },
+      { x: 38, y: 98 }, { x: 82, y: 98 }, { x: 54, y: 106 }, { x: 66, y: 106 }, { x: 43, y: 106 },
+      { x: 77, y: 106 }, { x: 60, y: 72 }, { x: 50, y: 74 }, { x: 70, y: 74 }, { x: 60, y: 112 }
+    ];
+
+    function buildBearSVG(starCount, mood, highlightNewest) {
+      const isCorrect = mood === 'correct';
+      const isWrong = mood === 'wrong';
+
+      // 眼睛與表情
+      let eyesHtml = `
+        <circle cx="48" cy="40" r="3.4" fill="#2c1810"/>
+        <circle cx="72" cy="40" r="3.4" fill="#2c1810"/>
+        <circle cx="49.2" cy="38.8" r="1.1" fill="#ffffff"/>
+        <circle cx="73.2" cy="38.8" r="1.1" fill="#ffffff"/>
+      `;
+      let mouthHtml = `<path d="M54 51 Q60 56 66 51" fill="none" stroke="#3c2216" stroke-width="2.4" stroke-linecap="round"/>`;
+      let extraHtml = '';
+
+      if (isCorrect) {
+        eyesHtml = `
+          <path d="M43 41 Q48 35 53 41" fill="none" stroke="#2c1810" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M67 41 Q72 35 77 41" fill="none" stroke="#2c1810" stroke-width="2.8" stroke-linecap="round"/>
+        `;
+        mouthHtml = `<path d="M52 50 Q60 59 68 50" fill="#ef4444" stroke="#3c2216" stroke-width="2.2" stroke-linecap="round"/>`;
+        extraHtml = `
+          <text x="12" y="26" font-size="15">✨</text>
+          <text x="95" y="26" font-size="15">✨</text>
+        `;
+      } else if (isWrong) {
+        eyesHtml = `
+          <circle cx="48" cy="40" r="3.5" fill="none" stroke="#2c1810" stroke-width="2.4"/>
+          <circle cx="72" cy="40" r="3.5" fill="none" stroke="#2c1810" stroke-width="2.4"/>
+        `;
+        mouthHtml = `<path d="M55 54 Q60 49 65 54" fill="none" stroke="#3c2216" stroke-width="2.4" stroke-linecap="round"/>`;
+        extraHtml = `
+          <path d="M89 24 Q93 31 89 35 Q85 31 89 24 Z" fill="#60a5fa" stroke="#2563eb" stroke-width="1"/>
+        `;
+      }
+
+      // 在小熊身體（肚肚）上繪製對應數量的星星圖案
+      const count = Math.max(0, Math.min(20, starCount));
+      let starsHtml = '';
+      for (let i = 0; i < count; i++) {
+        const pos = BEAR_BELLY_STARS[i];
+        const isNewest = highlightNewest && i === count - 1;
+        const cls = isNewest ? ' class="bear-star-new"' : '';
+        starsHtml += `
+          <g${cls} transform="translate(${pos.x}, ${pos.y})">
+            <polygon points="0,-5.4 1.5,-1.8 5.4,-1.6 2.3,0.9 3.4,4.7 0,2.5 -3.4,4.7 -2.3,0.9 -5.4,-1.6 -1.5,-1.8"
+              fill="#fbbf24" stroke="#b45309" stroke-width="0.9" stroke-linejoin="round"/>
+          </g>
+        `;
+      }
+
+      // 手臂姿勢（答對舉高高）
+      const armsHtml = isCorrect
+        ? `<ellipse cx="24" cy="68" rx="10" ry="7" transform="rotate(-38 24 68)" fill="#a86a3d" stroke="#6b3e1e" stroke-width="2.2"/>
+           <ellipse cx="96" cy="68" rx="10" ry="7" transform="rotate(38 96 68)" fill="#a86a3d" stroke="#6b3e1e" stroke-width="2.2"/>`
+        : `<ellipse cx="26" cy="82" rx="9" ry="7" transform="rotate(24 26 82)" fill="#a86a3d" stroke="#6b3e1e" stroke-width="2.2"/>
+           <ellipse cx="94" cy="82" rx="9" ry="7" transform="rotate(-24 94 82)" fill="#a86a3d" stroke="#6b3e1e" stroke-width="2.2"/>`;
+
+      return `
+        <!-- 耳朵 -->
+        <circle cx="36" cy="20" r="11" fill="#a86a3d" stroke="#6b3e1e" stroke-width="2.4"/>
+        <circle cx="36" cy="20" r="5.5" fill="#f3cfa4"/>
+        <circle cx="84" cy="20" r="11" fill="#a86a3d" stroke="#6b3e1e" stroke-width="2.4"/>
+        <circle cx="84" cy="20" r="5.5" fill="#f3cfa4"/>
+        <!-- 手臂 -->
+        ${armsHtml}
+        <!-- 圓滾滾身體（星星會長在這裡） -->
+        <ellipse cx="60" cy="90" rx="31" ry="27" fill="#a86a3d" stroke="#6b3e1e" stroke-width="2.4"/>
+        <ellipse cx="60" cy="92" rx="24" ry="21" fill="#fde6c4" stroke="#d49f6a" stroke-width="1.4"/>
+        <!-- 小熊身上的星星圖案 -->
+        ${starsHtml}
+        <!-- 頭部 -->
+        <ellipse cx="60" cy="42" rx="26" ry="23" fill="#b87644" stroke="#6b3e1e" stroke-width="2.4"/>
+        <!-- 腮紅 -->
+        <ellipse cx="40" cy="47" rx="4.5" ry="2.8" fill="#fca5a5" opacity="0.75"/>
+        <ellipse cx="80" cy="47" rx="4.5" ry="2.8" fill="#fca5a5" opacity="0.75"/>
+        <!-- 嘴吻 -->
+        <ellipse cx="60" cy="49" rx="11" ry="8.5" fill="#fde6c4"/>
+        <ellipse cx="60" cy="45.5" rx="4.4" ry="3.2" fill="#3c2216"/>
+        ${eyesHtml}
+        ${mouthHtml}
+        ${extraHtml}
+      `;
+    }
+
+    function renderBearCompanion(messageText) {
+      const wrap = document.getElementById('bearAvatarWrap');
+      const svg = document.getElementById('bearMascotSvg');
+      const speech = document.getElementById('bearSpeech');
+
+      svg.innerHTML = buildBearSVG(state.bearStars, state.bearMood, state.bearJustGainedStar);
+
+      wrap.classList.remove('state-correct', 'state-wrong');
+      void wrap.offsetWidth; // 觸發動畫重播
+      if (state.bearMood === 'correct') wrap.classList.add('state-correct');
+      if (state.bearMood === 'wrong') wrap.classList.add('state-wrong');
+
+      speech.classList.remove('mood-correct', 'mood-wrong');
+      if (state.bearMood === 'correct') speech.classList.add('mood-correct');
+      if (state.bearMood === 'wrong') speech.classList.add('mood-wrong');
+      if (messageText) speech.textContent = messageText;
+
+      document.getElementById('statCorrectVal').textContent = state.correctCount;
+      document.getElementById('statWrongVal').textContent = state.wrongCount;
+      document.getElementById('statStarVal').textContent = state.bearStars;
+
+      const pct = Math.min(100, (state.questionCount / TOTAL_QUESTIONS) * 100);
+      document.getElementById('challengeProgressFill').style.width = pct + '%';
+      document.getElementById('challengeProgressText').textContent = `第 ${state.questionCount} / ${TOTAL_QUESTIONS} 題`;
+    }
+
+    function recordQuestionResult(isCorrect, customMsg) {
+      state.questionCount += 1;
+      if (isCorrect) {
+        state.correctCount += 1;
+        state.bearStars = Math.min(TOTAL_QUESTIONS, state.bearStars + 1);
+        state.bearMood = 'correct';
+        state.bearJustGainedStar = true;
+        playCorrectChime();
+        renderBearCompanion(customMsg || `⭐ 太棒了！答對了！小熊身上多了一顆星星（共 ${state.bearStars} 顆）`);
+      } else {
+        state.wrongCount += 1;
+        const hadStar = state.bearStars > 0;
+        state.bearStars = Math.max(0, state.bearStars - 1);
+        state.bearMood = 'wrong';
+        state.bearJustGainedStar = false;
+        playWrongTone();
+        renderBearCompanion(customMsg || (hadStar
+          ? `🐻 差一點點！小熊少了一顆星星，加油再挑戰下一題！`
+          : `🐻 沒關係！我們一起聽清楚節奏再接再厲！`));
+      }
+
+      if (state.questionCount >= TOTAL_QUESTIONS) {
+        clearNextRoundTimer();
+        nextRoundTimerId = setTimeout(() => {
+          showSummaryModal();
+        }, 1250);
+        return true; // 表示已完成 20 題
+      }
+      return false;
+    }
+
+    function resetChallenge(showMsg = false) {
+      clearNextRoundTimer();
+      stopPlaybackAndTimers();
+      state.questionCount = 0;
+      state.correctCount = 0;
+      state.wrongCount = 0;
+      state.bearStars = 0;
+      state.bearMood = 'idle';
+      state.bearJustGainedStar = false;
+      renderBearCompanion(showMsg
+        ? '🔄 已重新計分！準備好展開新的 20 題節奏挑戰了嗎？'
+        : '🐻 哈囉！答對一題我身上會多一顆星星，答錯會少一顆喔！');
+    }
+
+    function showSummaryModal() {
+      stopPlaybackAndTimers();
+      document.getElementById('sumCorrect').textContent = state.correctCount;
+      document.getElementById('sumWrong').textContent = state.wrongCount;
+      document.getElementById('sumStars').textContent = state.bearStars;
+      document.getElementById('summaryBearSvg').innerHTML = buildBearSVG(state.bearStars, 'correct', false);
+
+      let msg = '你完成 20 題節奏大挑戰囉！';
+      if (state.correctCount >= 18) msg = '🏆 超級節奏大師！小熊身上閃閃發亮！';
+      else if (state.correctCount >= 13) msg = '🌟 表現超棒的！節奏感越來越穩囉！';
+      else msg = '👏 很有毅力完成 20 題！再多練習一次會更厲害！';
+      document.getElementById('summaryMessage').textContent = msg;
+
+      document.getElementById('summaryModal').classList.remove('hidden');
+      playFanfare();
+      startFireworks();
+    }
+
+    function restartAfterSummary() {
+      stopFireworks();
+      document.getElementById('summaryModal').classList.add('hidden');
+      resetChallenge(true);
+      if (state.mode === 'tap') generateTapQuestion();
+      if (state.mode === 'listen') generateListenQuestion();
+    }
+
+    /* =====================================================================
+       第 4 區：SVG 節奏符號與多小節五線譜繪製引擎
+       ===================================================================== */
+    function getTokenColor(token) {
+      return state.monoMode ? '#111111' : token.color;
+    }
+
+    // 繪製單一節奏圖示（用於認識圖卡、設定圖卡、作曲家積木）
+    function buildCardSymbolSVG(key, forceColor) {
+      const t = TOKENS[key];
+      const c = forceColor || getTokenColor(t);
+      const headY = 46;
+      const stemTop = 14;
+
+      if (key === 'q') {
+        return `<svg viewBox="0 0 80 64" width="76" height="60">
+          <ellipse cx="36" cy="${headY}" rx="9" ry="6.5" transform="rotate(-18 36 ${headY})" fill="${c}"/>
+          <line x1="44" y1="${headY - 2}" x2="44" y2="${stemTop}" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (key === 'h') {
+        return `<svg viewBox="0 0 80 64" width="76" height="60">
+          <ellipse cx="36" cy="${headY}" rx="9.5" ry="6.8" transform="rotate(-18 36 ${headY})" fill="none" stroke="${c}" stroke-width="3.2"/>
+          <line x1="44.5" y1="${headY - 2}" x2="44.5" y2="${stemTop}" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (key === 'e2') {
+        return `<svg viewBox="0 0 90 64" width="84" height="60">
+          <ellipse cx="26" cy="${headY}" rx="8.2" ry="6" transform="rotate(-18 26 ${headY})" fill="${c}"/>
+          <ellipse cx="60" cy="${headY}" rx="8.2" ry="6" transform="rotate(-18 60 ${headY})" fill="${c}"/>
+          <line x1="33.5" y1="${headY - 2}" x2="33.5" y2="${stemTop}" stroke="${c}" stroke-width="3"/>
+          <line x1="67.5" y1="${headY - 2}" x2="67.5" y2="${stemTop}" stroke="${c}" stroke-width="3"/>
+          <rect x="32" y="${stemTop}" width="37" height="5.5" rx="1.5" fill="${c}"/>
+        </svg>`;
+      }
+      if (key === 's4') {
+        const xs = [16, 36, 56, 76];
+        return `<svg viewBox="0 0 98 64" width="92" height="60">
+          ${xs.map(x => `
+            <ellipse cx="${x}" cy="${headY}" rx="6.8" ry="5" transform="rotate(-18 ${x} ${headY})" fill="${c}"/>
+            <line x1="${x + 6}" y1="${headY - 2}" x2="${x + 6}" y2="${stemTop}" stroke="${c}" stroke-width="2.6"/>
+          `).join('')}
+          <rect x="20.8" y="${stemTop}" width="62.5" height="4.6" rx="1" fill="${c}"/>
+          <rect x="20.8" y="${stemTop + 7.5}" width="62.5" height="4.6" rx="1" fill="${c}"/>
+        </svg>`;
+      }
+      if (key === 'r') {
+        return `<svg viewBox="0 0 80 64" width="76" height="60">
+          <path d="M36 12 L46 24 L35 35 L46 46 C40 46 35 49 38 55" fill="none" stroke="${c}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      if (key === 'dqe') {
+        return `<svg viewBox="0 0 100 64" width="92" height="60">
+          <ellipse cx="25" cy="${headY}" rx="8.5" ry="6.2" transform="rotate(-18 25 ${headY})" fill="${c}"/>
+          <line x1="32.5" y1="${headY - 2}" x2="32.5" y2="${stemTop}" stroke="${c}" stroke-width="3"/>
+          <circle cx="43" cy="${headY}" r="3.4" fill="${c}"/>
+          <ellipse cx="68" cy="${headY}" rx="8.2" ry="6" transform="rotate(-18 68 ${headY})" fill="${c}"/>
+          <line x1="75.5" y1="${headY - 2}" x2="75.5" y2="${stemTop}" stroke="${c}" stroke-width="3"/>
+          <path d="M75.5 ${stemTop} C86 ${stemTop + 4} 88 ${stemTop + 14} 81 ${stemTop + 23}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (key === 't3') {
+        const xs = [20, 47, 74];
+        return `<svg viewBox="0 0 98 68" width="92" height="62">
+          <text x="53" y="13" text-anchor="middle" font-size="13" font-weight="900" fill="${c}">3</text>
+          ${xs.map(x => `
+            <ellipse cx="${x}" cy="${headY + 3}" rx="7.4" ry="5.4" transform="rotate(-18 ${x} ${headY + 3})" fill="${c}"/>
+            <line x1="${x + 6.5}" y1="${headY + 1}" x2="${x + 6.5}" y2="${stemTop + 5}" stroke="${c}" stroke-width="2.8"/>
+          `).join('')}
+          <rect x="25.2" y="${stemTop + 5}" width="56.6" height="5" rx="1.2" fill="${c}"/>
+        </svg>`;
+      }
+      if (key === 'e16') {
+        const xs = [18, 52, 74];
+        return `<svg viewBox="0 0 98 64" width="92" height="60">
+          ${xs.map(x => `
+            <ellipse cx="${x}" cy="${headY}" rx="7" ry="5.2" transform="rotate(-18 ${x} ${headY})" fill="${c}"/>
+            <line x1="${x + 6.2}" y1="${headY - 2}" x2="${x + 6.2}" y2="${stemTop}" stroke="${c}" stroke-width="2.7"/>
+          `).join('')}
+          <rect x="23" y="${stemTop}" width="58.5" height="4.8" rx="1" fill="${c}"/>
+          <rect x="57" y="${stemTop + 7.5}" width="24.5" height="4.8" rx="1" fill="${c}"/>
+        </svg>`;
+      }
+      if (key === '16e') {
+        const xs = [18, 40, 72];
+        return `<svg viewBox="0 0 98 64" width="92" height="60">
+          ${xs.map(x => `
+            <ellipse cx="${x}" cy="${headY}" rx="7" ry="5.2" transform="rotate(-18 ${x} ${headY})" fill="${c}"/>
+            <line x1="${x + 6.2}" y1="${headY - 2}" x2="${x + 6.2}" y2="${stemTop}" stroke="${c}" stroke-width="2.7"/>
+          `).join('')}
+          <rect x="23" y="${stemTop}" width="56.5" height="4.8" rx="1" fill="${c}"/>
+          <rect x="23" y="${stemTop + 7.5}" width="24.5" height="4.8" rx="1" fill="${c}"/>
+        </svg>`;
+      }
+      return '';
+    }
+
+    // 繪製多小節節奏譜 SVG（支援 1 / 2 / 4 小節，4 小節自動換為 2x2 雙行）
+    function buildRhythmSVG(measures, options = {}) {
+      const {
+        svgIdPrefix = 'staff',
+        showPlayhead = false,
+        compact = false
+      } = options;
+
+      const ts = TIME_SIGS[state.timeSig];
+      const numMeasures = measures.length;
+      const rows = numMeasures === 4 ? 2 : 1;
+      const colsPerRow = numMeasures === 4 ? 2 : numMeasures;
+
+      const width = 820;
+      const rowHeight = compact ? 105 : 134;
+      const totalHeight = rows * rowHeight + 16;
+
+      let svgContent = '';
+      let globalNoteIdx = 0;
+
+      for (let r = 0; r < rows; r++) {
+        const baseY = r * rowHeight + (compact ? 64 : 78);
+        const leftPad = 62;
+        const rightPad = 24;
+        const usableW = width - leftPad - rightPad;
+        const measureW = usableW / colsPerRow;
+
+        // 單線節奏譜線
+        svgContent += `<line x1="20" y1="${baseY}" x2="${width - 16}" y2="${baseY}" stroke="#9a8470" stroke-width="2.4"/>`;
+
+        // 拍號（每行開頭）
+        if (r === 0) {
+          svgContent += `
+            <text x="38" y="${baseY - 6}" text-anchor="middle" font-size="22" font-weight="900" fill="#3c2a21">${ts.top}</text>
+            <text x="38" y="${baseY + 19}" text-anchor="middle" font-size="22" font-weight="900" fill="#3c2a21">${ts.bottom}</text>
+          `;
+        }
+
+        // 繪製該行小節
+        for (let c = 0; c < colsPerRow; c++) {
+          const mIdx = r * colsPerRow + c;
+          if (mIdx >= numMeasures) break;
+
+          const mStartX = leftPad + c * measureW;
+          const mEndX = mStartX + measureW;
+          const innerPad = 18;
+          const beatW = (measureW - innerPad * 2) / ts.beats;
+
+          // 小節線
+          if (c > 0) {
+            svgContent += `<line x1="${mStartX}" y1="${baseY - 26}" x2="${mStartX}" y2="${baseY + 26}" stroke="#6b5442" stroke-width="2.4"/>`;
+          }
+
+          // 該小節所有音符
+          const tokens = measures[mIdx] || [];
+          let beatCursor = 0;
+          tokens.forEach((tokKey) => {
+            const tok = TOKENS[tokKey];
+            if (!tok) return;
+            const col = getTokenColor(tok);
+            const tokX = mStartX + innerPad + beatCursor * beatW;
+            const tokW = tok.beats * beatW;
+            const stemTop = baseY - (compact ? 38 : 44);
+
+            if (tok.isRest) {
+              const rx = tokX + tokW * 0.45;
+              svgContent += `
+                <g>
+                  <path d="M${rx - 5} ${baseY - 20} L${rx + 5} ${baseY - 8} L${rx - 5} ${baseY + 3} L${rx + 5} ${baseY + 14} C${rx} ${baseY + 14} ${rx - 5} ${baseY + 18} ${rx - 2} ${baseY + 23}"
+                    fill="none" stroke="${col}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              `;
+            } else {
+              // 計算每個符頭位置
+              const headXs = tok.hits.map(h => tokX + (h / tok.beats) * tokW + Math.min(20, beatW * 0.16));
+
+              // 符尾橫槓 / 旗子
+              if (tokKey === 'e2' || tokKey === 't3') {
+                svgContent += `<rect x="${headXs[0] + 5.5}" y="${stemTop}" width="${headXs[headXs.length - 1] - headXs[0] + 2.5}" height="5" rx="1.2" fill="${col}"/>`;
+                if (tokKey === 't3') {
+                  const midX = (headXs[0] + headXs[2]) / 2 + 6;
+                  svgContent += `<text x="${midX}" y="${stemTop - 5}" text-anchor="middle" font-size="13" font-weight="900" fill="${col}">3</text>`;
+                }
+              } else if (tokKey === 's4') {
+                const bw = headXs[3] - headXs[0] + 2.5;
+                svgContent += `<rect x="${headXs[0] + 5.5}" y="${stemTop}" width="${bw}" height="4.5" rx="1" fill="${col}"/>`;
+                svgContent += `<rect x="${headXs[0] + 5.5}" y="${stemTop + 7.5}" width="${bw}" height="4.5" rx="1" fill="${col}"/>`;
+              } else if (tokKey === 'e16') {
+                svgContent += `<rect x="${headXs[0] + 5.5}" y="${stemTop}" width="${headXs[2] - headXs[0] + 2.5}" height="4.5" rx="1" fill="${col}"/>`;
+                svgContent += `<rect x="${headXs[1] + 5.5}" y="${stemTop + 7.5}" width="${headXs[2] - headXs[1] + 2.5}" height="4.5" rx="1" fill="${col}"/>`;
+              } else if (tokKey === '16e') {
+                svgContent += `<rect x="${headXs[0] + 5.5}" y="${stemTop}" width="${headXs[2] - headXs[0] + 2.5}" height="4.5" rx="1" fill="${col}"/>`;
+                svgContent += `<rect x="${headXs[0] + 5.5}" y="${stemTop + 7.5}" width="${headXs[1] - headXs[0] + 2.5}" height="4.5" rx="1" fill="${col}"/>`;
+              } else if (tokKey === 'dqe') {
+                svgContent += `<circle cx="${headXs[0] + 16}" cy="${baseY - 3}" r="3.2" fill="${col}"/>`;
+                svgContent += `<path d="M${headXs[1] + 6.5} ${stemTop} C${headXs[1] + 17} ${stemTop + 5} ${headXs[1] + 19} ${stemTop + 15} ${headXs[1] + 12} ${stemTop + 22}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/>`;
+              }
+
+              // 繪製每顆符頭與符幹（附上唯一 ID 以便打鼓判定時即時變色）
+              headXs.forEach((hx) => {
+                const noteId = `${svgIdPrefix}-note-${globalNoteIdx++}`;
+                const isHollow = (tokKey === 'h');
+                svgContent += `
+                  <g id="${noteId}" data-orig-color="${col}">
+                    <line x1="${hx + 6.5}" y1="${baseY - 2}" x2="${hx + 6.5}" y2="${stemTop}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>
+                    <ellipse cx="${hx}" cy="${baseY}" rx="7.6" ry="5.6" transform="rotate(-18 ${hx} ${baseY})"
+                      fill="${isHollow ? '#ffffff' : col}" stroke="${col}" stroke-width="${isHollow ? 2.8 : 1}"/>
+                  </g>
+                `;
+              });
+            }
+
+            // 口訣提示
+            if (state.showHints && !compact) {
+              svgContent += `<text x="${tokX + tokW * 0.45}" y="${baseY + 34}" text-anchor="middle" font-size="12" font-weight="800" fill="${col}">${tok.syllable}</text>`;
+            }
+
+            beatCursor += tok.beats;
+          });
+        }
+
+        // 行尾終止線
+        const endX = width - 16;
+        if (r === rows - 1) {
+          svgContent += `<line x1="${endX - 6}" y1="${baseY - 26}" x2="${endX - 6}" y2="${baseY + 26}" stroke="#3c2a21" stroke-width="2"/>`;
+          svgContent += `<line x1="${endX}" y1="${baseY - 26}" x2="${endX}" y2="${baseY + 26}" stroke="#3c2a21" stroke-width="4.5"/>`;
+        } else {
+          svgContent += `<line x1="${endX}" y1="${baseY - 26}" x2="${endX}" y2="${baseY + 26}" stroke="#6b5442" stroke-width="2.4"/>`;
+        }
+      }
+
+      // 移動拍點游標（用於跟著拍節奏）
+      if (showPlayhead) {
+        svgContent += `<line id="${svgIdPrefix}-playhead" x1="62" y1="20" x2="62" y2="120" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" opacity="0"/>`;
+      }
+
+      return { viewBox: `0 0 ${width} ${totalHeight}`, innerHTML: svgContent };
+    }
+
+    function updatePlayhead(progress01) {
+      const ph = document.getElementById('tap-playhead');
+      if (!ph) return;
+      if (progress01 < 0 || progress01 > 1) {
+        ph.setAttribute('opacity', '0');
+        return;
+      }
+      const rows = state.measureCount === 4 ? 2 : 1;
+      const rowHeight = 134;
+      const leftPad = 62;
+      const usableW = 820 - 62 - 24;
+
+      let rowIdx = 0;
+      let rowProg = progress01;
+      if (rows === 2) {
+        if (progress01 < 0.5) {
+          rowIdx = 0;
+          rowProg = progress01 * 2;
+        } else {
+          rowIdx = 1;
+          rowProg = (progress01 - 0.5) * 2;
+        }
+      }
+
+      const x = leftPad + rowProg * usableW;
+      const y1 = rowIdx * rowHeight + 22;
+      const y2 = rowIdx * rowHeight + 118;
+      ph.setAttribute('x1', x.toFixed(1));
+      ph.setAttribute('x2', x.toFixed(1));
+      ph.setAttribute('y1', y1);
+      ph.setAttribute('y2', y2);
+      ph.setAttribute('opacity', '0.88');
+    }
+
+    function markStaffNoteStatus(noteIdx, status) {
+      const g = document.getElementById(`tap-note-${noteIdx}`);
+      if (!g) return;
+      const col = status === 'hit' ? '#16a34a' : '#dc2626';
+      g.querySelectorAll('line, ellipse').forEach(el => {
+        el.setAttribute('stroke', col);
+        if (el.tagName.toLowerCase() === 'ellipse' && el.getAttribute('fill') !== '#ffffff') {
+          el.setAttribute('fill', col);
+        }
+      });
+    }
+
+    /* =====================================================================
+       第 5 區：隨機小節產生器（保證符合拍號，且支援排除首拍休止符）
+       ===================================================================== */
+    function getAvailableTokensForCurrentSettings() {
+      const ts = TIME_SIGS[state.timeSig];
+      const list = Array.from(state.enabledTokens).filter(k => TOKENS[k] && TOKENS[k].beats <= ts.beats);
+      if (list.filter(k => !TOKENS[k].isRest).length === 0) {
+        list.push('q');
+      }
+      return list;
+    }
+
+    function generateOneMeasure(noRestOnFirstBeat) {
+      const ts = TIME_SIGS[state.timeSig];
+      const pool = getAvailableTokensForCurrentSettings();
+      const result = [];
+      let remain = ts.beats;
+
+      let safety = 0;
+      while (remain > 0.001 && safety < 30) {
+        safety++;
+        let candidates = pool.filter(k => TOKENS[k].beats <= remain + 0.001);
+        if (noRestOnFirstBeat && result.length === 0) {
+          const nonRest = candidates.filter(k => !TOKENS[k].isRest);
+          if (nonRest.length > 0) candidates = nonRest;
+        }
+        if (candidates.length === 0) {
+          result.push('q');
+          remain -= 1;
+          break;
+        }
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        result.push(pick);
+        remain -= TOKENS[pick].beats;
+      }
+      return result;
+    }
+
+    function generateMeasures(count, noRestOnFirstBeat) {
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        arr.push(generateOneMeasure(noRestOnFirstBeat));
+      }
+      return arr;
+    }
+
+    function measuresToSignature(measures) {
+      return measures.map(m => m.join(',')).join('|');
+    }
+
+    // 拍點指示燈輔助
+    function renderBeatLights(containerId) {
+      const el = document.getElementById(containerId);
+      const ts = TIME_SIGS[state.timeSig];
+      let html = '';
+      for (let i = 0; i < ts.countIn; i++) {
+        const strong = (i === 0 || (ts.isCompound && i === 3)) ? ' strong' : '';
+        html += `<div class="beat-dot${strong}" id="${containerId}-dot-${i}">${i + 1}</div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    function lightBeatDot(containerId, idx, isGoPhase = false) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.querySelectorAll('.beat-dot').forEach((d, i) => {
+        d.classList.remove('lit', 'lit-go');
+        if (i === idx) d.classList.add(isGoPhase ? 'lit-go' : 'lit');
+      });
+    }
+
+    function clearBeatLights(containerId) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.querySelectorAll('.beat-dot').forEach(d => d.classList.remove('lit', 'lit-go'));
+    }
+
+    /* =====================================================================
+       第 6 區：模式一（📖 認識節奏圖卡）
+       ===================================================================== */
+    function renderLearnMode() {
+      const grid = document.getElementById('learnNotesGrid');
+      grid.innerHTML = LEARN_NOTE_CARDS.map(card => `
+        <button type="button" class="learn-card" id="learn-card-${card.key}" style="border-color:${card.color};" onclick="playLearnCard('${card.key}')">
+          <div class="learn-svg-box">${buildCardSymbolSVG(card.key, state.monoMode ? '#111111' : card.color)}</div>
+          <div class="learn-name">${card.title}</div>
+          <div class="learn-badge" style="background:${card.color};">${card.badge}</div>
+          ${state.showHints ? `<div class="learn-syllable">${card.syllable}</div>` : ''}
+        </button>
+      `).join('');
+
+      const restRow = document.getElementById('learnRestRow');
+      const rc = LEARN_REST_CARD;
+      restRow.innerHTML = `
+        <button type="button" class="learn-card rest-card" id="learn-card-${rc.key}" style="border-color:${rc.color};" onclick="playLearnCard('${rc.key}')">
+          <div class="learn-svg-box">${buildCardSymbolSVG(rc.key, state.monoMode ? '#111111' : rc.color)}</div>
+          <div class="learn-name">${rc.title}</div>
+          <div class="learn-badge" style="background:${rc.color};">${rc.badge}</div>
+          ${state.showHints ? `<div class="learn-syllable">${rc.syllable}</div>` : ''}
+        </button>
+      `;
+    }
+
+    function playLearnCard(key) {
+      stopPlaybackAndTimers();
+      runWhenAudioReady(() => {
+        const cardEl = document.getElementById(`learn-card-${key}`);
+        if (cardEl) {
+          cardEl.classList.add('playing');
+          scheduleTimer(() => cardEl.classList.remove('playing'), 900);
+        }
+
+        const beatMs = getMsPerBeat();
+        if (key === 'r') {
+          playMetronomeClick(true, 0.5);
+          playRestShush(Math.min(0.75, beatMs / 1000 * 0.95));
+          state.bearMood = 'idle';
+          renderBearCompanion('🤫 噓——！四分休止符就是安靜休息一拍喔！');
+          return;
+        }
+
+        const card = LEARN_NOTE_CARDS.find(c => c.key === key);
+        const tok = TOKENS[key];
+        const freq = card ? card.demoFreq : 293.66;
+
+        // 播放對應拍數的節拍器
+        for (let b = 0; b < tok.beats; b++) {
+          scheduleTimer(() => playMetronomeClick(b === 0, 0.48), b * beatMs);
+        }
+
+        // 播放柔和中低音示範
+        tok.hits.forEach((h, idx) => {
+          const nextH = idx < tok.hits.length - 1 ? tok.hits[idx + 1] : tok.beats;
+          const durSec = ((nextH - h) * beatMs / 1000) * 0.88;
+          scheduleTimer(() => playWarmNote(freq, durSec), h * beatMs);
+        });
+
+        state.bearMood = 'idle';
+        renderBearCompanion(`🎵 這是「${card.title}」，${card.syllable}！`);
+      });
+    }
+
+    function playAllLearnNotes() {
+      stopPlaybackAndTimers();
+      runWhenAudioReady(() => {
+        let offset = 0;
+        const beatMs = getMsPerBeat();
+        const seq = ['h', 'q', 'e2', 's4', 'r'];
+        seq.forEach((key) => {
+          scheduleTimer(() => {
+            const cardEl = document.getElementById(`learn-card-${key}`);
+            if (cardEl) {
+              cardEl.classList.add('playing');
+              scheduleTimer(() => cardEl.classList.remove('playing'), 750);
+            }
+            if (key === 'r') {
+              playMetronomeClick(true, 0.5);
+              playRestShush(Math.min(0.7, beatMs / 1000 * 0.9));
+            } else {
+              const card = LEARN_NOTE_CARDS.find(c => c.key === key);
+              const tok = TOKENS[key];
+              for (let b = 0; b < tok.beats; b++) {
+                scheduleTimer(() => playMetronomeClick(b === 0, 0.45), b * beatMs);
+              }
+              tok.hits.forEach((h, idx) => {
+                const nextH = idx < tok.hits.length - 1 ? tok.hits[idx + 1] : tok.beats;
+                const durSec = ((nextH - h) * beatMs / 1000) * 0.86;
+                scheduleTimer(() => playWarmNote(card.demoFreq, durSec), h * beatMs);
+              });
+            }
+          }, offset);
+          offset += (TOKENS[key].beats + 0.6) * beatMs;
+        });
+      });
+    }
+
+    /* =====================================================================
+       第 7 區：模式二（🥁 跟著拍節奏 — 收緊 0.3 秒寬限時間＋預備拍）
+       ===================================================================== */
+    function generateTapQuestion() {
+      stopPlaybackAndTimers();
+      state.tapPhase = 'idle';
+      state.tapMeasures = generateMeasures(state.measureCount, true); // 第一拍不出現休止符
+      renderTapStaff();
+      renderBeatLights('tapBeatLights');
+      document.getElementById('tapFeedback').textContent = '按下「▶ 開始」並聽完預備拍後，點擊大鼓或按空白鍵！';
+      document.getElementById('tapStartBtn').disabled = false;
+      document.getElementById('tapDemoBtn').disabled = false;
+    }
+
+    function renderTapStaff() {
+      const svg = document.getElementById('tapStaffSvg');
+      const built = buildRhythmSVG(state.tapMeasures, { svgIdPrefix: 'tap', showPlayhead: true });
+      svg.setAttribute('viewBox', built.viewBox);
+      svg.innerHTML = built.innerHTML;
+    }
+
+    function buildTapExpectedEvents() {
+      const ts = TIME_SIGS[state.timeSig];
+      const beatMs = getMsPerBeat();
+      const events = [];
+      let noteIdx = 0;
+
+      state.tapMeasures.forEach((measure, mIdx) => {
+        let beatCursor = 0;
+        measure.forEach(tokKey => {
+          const tok = TOKENS[tokKey];
+          if (!tok.isRest) {
+            tok.hits.forEach(h => {
+              const absBeats = mIdx * ts.beats + beatCursor + h;
+              events.push({
+                noteIdx: noteIdx++,
+                timeMs: absBeats * beatMs,
+                hit: false
+              });
+            });
+          }
+          beatCursor += tok.beats;
+        });
+      });
+      return events;
+    }
+
+    function startTapRoundFlow(demoOnly = false) {
+      if (state.questionCount >= TOTAL_QUESTIONS) return;
+      stopPlaybackAndTimers();
+      clearNextRoundTimer();
+      renderTapStaff();
+      renderBeatLights('tapBeatLights');
+
+      runWhenAudioReady(() => {
+        const ts = TIME_SIGS[state.timeSig];
+        const beatMs = getMsPerBeat();
+        const countInStepMs = ts.isCompound ? (beatMs / 2) : beatMs;
+        const countInTotalMs = ts.countIn * countInStepMs;
+        const totalPlayBeats = state.measureCount * ts.beats;
+        const totalPlayMs = totalPlayBeats * beatMs;
+
+        state.tapPhase = demoOnly ? 'demo' : 'countin';
+        state.tapExpectedEvents = buildTapExpectedEvents();
+        state.tapMissCount = 0;
+
+        document.getElementById('tapStartBtn').disabled = true;
+        document.getElementById('tapDemoBtn').disabled = true;
+        document.getElementById('tapFeedback').textContent = demoOnly
+          ? '👂 熊先生示範中，仔細聽喔！'
+          : `🔔 預備拍（共 ${ts.countIn} 下）… 準備開始！`;
+
+        // 1. 預備拍
+        for (let i = 0; i < ts.countIn; i++) {
+          scheduleTimer(() => {
+            const strong = (i === 0 || (ts.isCompound && i === 3));
+            playMetronomeClick(strong, 0.72);
+            lightBeatDot('tapBeatLights', i, false);
+          }, i * countInStepMs);
+        }
+
+        // 2. 正式開始時間點
+        const startPerf = performance.now() + countInTotalMs;
+        state.tapStartTime = startPerf;
+
+        // 提前 140ms（收緊後的第一拍搶拍保護）即進入 play 狀態
+        if (!demoOnly) {
+          scheduleTimer(() => {
+            state.tapPhase = 'play';
+            document.getElementById('tapFeedback').textContent = '🥁 換你拍！跟著紅線打節奏！';
+          }, Math.max(0, countInTotalMs - 140));
+        }
+
+        // 正式播放階段的節拍器與拍點燈
+        const totalPulseCount = state.measureCount * ts.countIn;
+        for (let p = 0; p < totalPulseCount; p++) {
+          const pulseInMeasure = p % ts.countIn;
+          scheduleTimer(() => {
+            const strong = (pulseInMeasure === 0 || (ts.isCompound && pulseInMeasure === 3));
+            playMetronomeClick(strong, demoOnly ? 0.5 : 0.62);
+            lightBeatDot('tapBeatLights', pulseInMeasure, true);
+          }, countInTotalMs + p * countInStepMs);
+        }
+
+        // 如果是「先聽示範」，自動敲出所有目標音符與休止符氣音
+        if (demoOnly) {
+          state.tapMeasures.forEach((measure, mIdx) => {
+            let beatCursor = 0;
+            measure.forEach(tokKey => {
+              const tok = TOKENS[tokKey];
+              if (tok.isRest) {
+                scheduleTimer(() => playRestShush(Math.min(0.45, beatMs / 1000 * 0.75)),
+                  countInTotalMs + (mIdx * ts.beats + beatCursor) * beatMs);
+              } else {
+                tok.hits.forEach(h => {
+                  scheduleTimer(() => playPercussion(state.instrument),
+                    countInTotalMs + (mIdx * ts.beats + beatCursor + h) * beatMs);
+                });
+              }
+              beatCursor += tok.beats;
+            });
+          });
+        }
+
+        // 拍點游標動畫
+        function animatePlayhead() {
+          const elapsed = performance.now() - startPerf;
+          if (elapsed >= 0 && elapsed <= totalPlayMs) {
+            updatePlayhead(elapsed / totalPlayMs);
+          } else if (elapsed > totalPlayMs) {
+            updatePlayhead(-1);
+            return;
+          }
+          state.tapAnimFrameId = requestAnimationFrame(animatePlayhead);
+        }
+        state.tapAnimFrameId = requestAnimationFrame(animatePlayhead);
+
+        // 3. 收尾結算（由先前 520ms 收緊至 260ms）
+        scheduleTimer(() => {
+          updatePlayhead(-1);
+          clearBeatLights('tapBeatLights');
+          document.getElementById('tapStartBtn').disabled = false;
+          document.getElementById('tapDemoBtn').disabled = false;
+
+          if (demoOnly) {
+            state.tapPhase = 'idle';
+            document.getElementById('tapFeedback').textContent = '👂 示範結束！按「▶ 開始」換你挑戰囉！';
+            return;
+          }
+          finishTapRound();
+        }, countInTotalMs + totalPlayMs + 260);
+      });
+    }
+
+    function handleUserDrumTap() {
+      const pad = document.getElementById('drumPadBtn');
+      pad.classList.add('pressed');
+      setTimeout(() => pad.classList.remove('pressed'), 90);
+
+      ensureAudio();
+      playPercussion(state.instrument);
+
+      if (state.tapPhase !== 'play') return;
+
+      // 輕微鍵盤／滑鼠延遲補償 35ms
+      const elapsed = (performance.now() - state.tapStartTime) - 35;
+      const beatMs = getMsPerBeat();
+
+      // ★ 依需求收緊 0.3 秒寬限值：
+      // 先前寬限約 ±420~480ms，現在收緊至約 ±130~210ms（80 BPM 時約 ±180ms）
+      const goodWindowMs = Math.min(210, Math.max(130, Math.round(beatMs * 0.24)));
+      const perfectWindowMs = Math.min(95, Math.max(65, Math.round(beatMs * 0.12)));
+
+      let bestEv = null;
+      let bestDiff = Infinity;
+
+      for (let i = 0; i < state.tapExpectedEvents.length; i++) {
+        const ev = state.tapExpectedEvents[i];
+        if (ev.hit) continue;
+        const diff = Math.abs(elapsed - ev.timeMs);
+        if (diff <= goodWindowMs && diff < bestDiff) {
+          bestDiff = diff;
+          bestEv = ev;
+        }
+      }
+
+      const fb = document.getElementById('tapFeedback');
+      if (bestEv) {
+        bestEv.hit = true;
+        markStaffNoteStatus(bestEv.noteIdx, 'hit');
+        if (bestDiff <= perfectWindowMs) {
+          fb.innerHTML = '<span style="color:#16a34a;">✨ 超準！Perfect！</span>';
+        } else {
+          fb.innerHTML = '<span style="color:#d97706;">👍 很好！Good！</span>';
+        }
+      } else {
+        state.tapMissCount += 1;
+        fb.innerHTML = '<span style="color:#dc2626;">😅 拍點偏掉囉！跟著紅線再抓穩一點</span>';
+      }
+    }
+
+    function finishTapRound() {
+      state.tapPhase = 'done';
+      const total = state.tapExpectedEvents.length;
+      let hits = 0;
+      state.tapExpectedEvents.forEach(ev => {
+        if (ev.hit) hits++;
+        else markStaffNoteStatus(ev.noteIdx, 'miss');
+      });
+
+      const accuracy = total > 0 ? (hits / total) : 1;
+      const tooManyExtraTaps = state.tapMissCount > Math.max(2, Math.floor(total * 0.35));
+      const passed = accuracy >= 0.75 && !tooManyExtraTaps;
+
+      const fb = document.getElementById('tapFeedback');
+      if (passed) {
+        fb.innerHTML = `<span style="color:#16a34a;">🎉 過關！命中 ${hits}/${total} 顆音符，準備下一題…</span>`;
+      } else {
+        fb.innerHTML = `<span style="color:#dc2626;">😅 命中 ${hits}/${total}（偏拍 ${state.tapMissCount} 次），我們再接再厲！</span>`;
+      }
+
+      const finishedAll = recordQuestionResult(passed);
+      if (!finishedAll) {
+        clearNextRoundTimer();
+        nextRoundTimerId = setTimeout(() => {
+          if (state.mode === 'tap') generateTapQuestion();
+        }, 1600);
+      }
+    }
+
+    function selectInstrument(inst) {
+      state.instrument = inst;
+      document.querySelectorAll('#instrumentRow .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.inst === inst);
+      });
+      ensureAudio();
+      playPercussion(inst);
+    }
+
+    /* =====================================================================
+       第 8 區：模式三（👂 聽節奏選譜 — 手動開始＋預備拍＋防卡關獨立計時器）
+       ===================================================================== */
+    function generateListenQuestion() {
+      stopPlaybackAndTimers();
+      clearNextRoundTimer();
+      state.listenLocked = false;
+      state.listenHasPlayed = false;
+
+      const choices = [];
+      const seen = new Set();
+
+      let guard = 0;
+      while (choices.length < 3 && guard < 80) {
+        guard++;
+        const m = generateMeasures(state.measureCount, false);
+        const sig = measuresToSignature(m);
+        if (!seen.has(sig)) {
+          seen.add(sig);
+          choices.push(m);
+        }
+      }
+      while (choices.length < 3) {
+        choices.push(generateMeasures(state.measureCount, false));
+      }
+
+      state.listenChoices = choices;
+      state.listenAnswerIdx = Math.floor(Math.random() * 3);
+
+      renderBeatLights('listenBeatLights');
+      const playBtn = document.getElementById('listenPlayBtn');
+      playBtn.disabled = false;
+      playBtn.textContent = '▶ 開始聽題（含預備拍）';
+      document.getElementById('listenFeedback').textContent = '按下「▶ 開始聽題」，聽完預備拍與節奏後選出正確答案！';
+
+      const container = document.getElementById('listenOptionsContainer');
+      const letters = ['A', 'B', 'C'];
+      container.innerHTML = choices.map((m, idx) => {
+        const built = buildRhythmSVG(m, { svgIdPrefix: `opt${idx}`, compact: true });
+        return `
+          <button type="button" class="listen-option-card" id="listen-opt-${idx}" onclick="chooseListenOption(${idx})">
+            <div class="option-letter">${letters[idx]}</div>
+            <div class="option-svg-wrap">
+              <svg class="staff-svg" viewBox="${built.viewBox}">${built.innerHTML}</svg>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function playListenQuestion() {
+      if (state.listenLocked) return;
+      stopPlaybackAndTimers();
+
+      runWhenAudioReady(() => {
+        state.listenHasPlayed = true;
+        const ts = TIME_SIGS[state.timeSig];
+        const beatMs = getMsPerBeat();
+        const countInStepMs = ts.isCompound ? (beatMs / 2) : beatMs;
+        const leadBufferMs = 220; // 防首音吃音緩衝
+        const countInTotalMs = ts.countIn * countInStepMs;
+        const targetMeasures = state.listenChoices[state.listenAnswerIdx];
+
+        const playBtn = document.getElementById('listenPlayBtn');
+        playBtn.textContent = '🔊 播放中…';
+
+        // 1. 預備拍
+        for (let i = 0; i < ts.countIn; i++) {
+          scheduleTimer(() => {
+            const strong = (i === 0 || (ts.isCompound && i === 3));
+            playMetronomeClick(strong, 0.55);
+            lightBeatDot('listenBeatLights', i, false);
+          }, leadBufferMs + i * countInStepMs);
+        }
+
+        // 2. 正式播放題目節奏（搭配柔和節拍器）
+        const startOffset = leadBufferMs + countInTotalMs;
+        const totalPulseCount = state.measureCount * ts.countIn;
+        for (let p = 0; p < totalPulseCount; p++) {
+          const pulseInMeasure = p % ts.countIn;
+          scheduleTimer(() => {
+            const strong = (pulseInMeasure === 0 || (ts.isCompound && pulseInMeasure === 3));
+            playMetronomeClick(strong, 0.42);
+            lightBeatDot('listenBeatLights', pulseInMeasure, true);
+          }, startOffset + p * countInStepMs);
+        }
+
+        targetMeasures.forEach((measure, mIdx) => {
+          let beatCursor = 0;
+          measure.forEach(tokKey => {
+            const tok = TOKENS[tokKey];
+            if (tok.isRest) {
+              scheduleTimer(() => playRestShush(Math.min(0.45, beatMs / 1000 * 0.72)),
+                startOffset + (mIdx * ts.beats + beatCursor) * beatMs);
+            } else {
+              tok.hits.forEach(h => {
+                scheduleTimer(() => playPercussion(state.instrument),
+                  startOffset + (mIdx * ts.beats + beatCursor + h) * beatMs);
+              });
+            }
+            beatCursor += tok.beats;
+          });
+        });
+
+        const endOffset = startOffset + state.measureCount * ts.beats * beatMs + 150;
+        scheduleTimer(() => {
+          clearBeatLights('listenBeatLights');
+          if (!state.listenLocked) {
+            playBtn.textContent = '🔁 再聽一次（含預備拍）';
+          }
+        }, endOffset);
+      });
+    }
+
+    function chooseListenOption(idx) {
+      if (state.listenLocked || state.questionCount >= TOTAL_QUESTIONS) return;
+      state.listenLocked = true;
+      stopPlaybackAndTimers();
+
+      const isCorrect = (idx === state.listenAnswerIdx);
+      const chosenCard = document.getElementById(`listen-opt-${idx}`);
+      const answerCard = document.getElementById(`listen-opt-${state.listenAnswerIdx}`);
+      const playBtn = document.getElementById('listenPlayBtn');
+
+      document.querySelectorAll('.listen-option-card').forEach(b => b.disabled = true);
+      playBtn.disabled = true;
+
+      if (isCorrect) {
+        chosenCard.classList.add('opt-correct');
+        playBtn.textContent = '✨ 答對囉！準備下一題…';
+        document.getElementById('listenFeedback').innerHTML = '<span style="color:#16a34a;">🎉 答對了！小熊身上多了一顆星星！</span>';
+      } else {
+        chosenCard.classList.add('opt-wrong');
+        answerCard.classList.add('opt-correct');
+        playBtn.textContent = '👀 看看正確答案，準備下一題…';
+        document.getElementById('listenFeedback').innerHTML = '<span style="color:#dc2626;">😅 答錯了，綠色框框才是正確的節奏譜喔！</span>';
+      }
+
+      const finishedAll = recordQuestionResult(isCorrect);
+      if (!finishedAll) {
+        clearNextRoundTimer();
+        nextRoundTimerId = setTimeout(() => {
+          if (state.mode === 'listen') generateListenQuestion();
+        }, 1500);
+      }
+    }
+
+    /* =====================================================================
+       第 9 區：模式四（🎨 節奏小作曲家）
+       ===================================================================== */
+    function renderComposerPalette() {
+      const el = document.getElementById('composerPalette');
+      const ts = TIME_SIGS[state.timeSig];
+      el.innerHTML = TOKEN_ORDER.map(key => {
+        const t = TOKENS[key];
+        const disabled = t.beats > ts.beats;
+        return `
+          <button type="button" class="palette-btn" ${disabled ? 'disabled style="opacity:0.35;"' : ''} onclick="addComposerToken('${key}')">
+            <div class="palette-svg">${buildCardSymbolSVG(key)}</div>
+            <div class="palette-name">${t.name}</div>
+            <div class="palette-beats">${t.beats} 拍</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getComposerMeasuresAndStats() {
+      const ts = TIME_SIGS[state.timeSig];
+      const measures = [];
+      for (let i = 0; i < state.measureCount; i++) measures.push([]);
+
+      let mIdx = 0;
+      let beatInMeasure = 0;
+      let totalBeats = 0;
+
+      state.composerTokens.forEach(key => {
+        const tok = TOKENS[key];
+        if (mIdx < state.measureCount) {
+          if (beatInMeasure + tok.beats > ts.beats + 0.001) {
+            mIdx++;
+            beatInMeasure = 0;
+          }
+          if (mIdx < state.measureCount) {
+            measures[mIdx].push(key);
+            beatInMeasure += tok.beats;
+            totalBeats += tok.beats;
+          }
+        }
+      });
+
+      const maxBeats = state.measureCount * ts.beats;
+      return { measures, totalBeats, maxBeats, currentMeasureIdx: mIdx, beatInCurrentMeasure: beatInMeasure };
+    }
+
+    function renderComposerView() {
+      const info = getComposerMeasuresAndStats();
+      const svg = document.getElementById('composerStaffSvg');
+      const built = buildRhythmSVG(info.measures, { svgIdPrefix: 'comp' });
+      svg.setAttribute('viewBox', built.viewBox);
+      svg.innerHTML = built.innerHTML;
+      document.getElementById('composerStatusPill').textContent = `已排 ${info.totalBeats} / ${info.maxBeats} 拍`;
+    }
+
+    function addComposerToken(key) {
+      const ts = TIME_SIGS[state.timeSig];
+      const tok = TOKENS[key];
+      const info = getComposerMeasuresAndStats();
+      const fb = document.getElementById('composerFeedback');
+
+      if (info.totalBeats >= info.maxBeats) {
+        fb.innerHTML = '<span style="color:#d97706;">✨ 已經排滿囉！可以按「▶ 播放」或「🥁 跟著拍一次」！</span>';
+        return;
+      }
+
+      const remainInMeasure = ts.beats - info.beatInCurrentMeasure;
+      if (tok.beats > remainInMeasure + 0.001) {
+        fb.innerHTML = `<span style="color:#dc2626;">⚠️ 這一小節只剩 ${remainInMeasure} 拍，放不下 ${tok.beats} 拍的「${tok.name}」喔！</span>`;
+        return;
+      }
+
+      state.composerTokens.push(key);
+      ensureAudio();
+      if (tok.isRest) playRestShush(0.35);
+      else playPercussion(state.instrument);
+
+      fb.textContent = `已加入「${tok.name}」！`;
+      renderComposerView();
+    }
+
+    function undoComposerToken() {
+      if (state.composerTokens.length === 0) return;
+      state.composerTokens.pop();
+      renderComposerView();
+    }
+
+    function clearComposerTokens() {
+      stopPlaybackAndTimers();
+      state.composerTokens = [];
+      document.getElementById('composerFeedback').textContent = '已清空！重新拼出你的專屬節奏吧！';
+      renderComposerView();
+    }
+
+    function playComposerRhythm() {
+      const info = getComposerMeasuresAndStats();
+      if (info.totalBeats === 0) {
+        document.getElementById('composerFeedback').textContent = '請先點選下方節奏積木再播放喔！';
+        return;
+      }
+      stopPlaybackAndTimers();
+      runWhenAudioReady(() => {
+        const ts = TIME_SIGS[state.timeSig];
+        const beatMs = getMsPerBeat();
+        info.measures.forEach((measure, mIdx) => {
+          let beatCursor = 0;
+          measure.forEach(tokKey => {
+            const tok = TOKENS[tokKey];
+            if (tok.isRest) {
+              scheduleTimer(() => playRestShush(Math.min(0.45, beatMs / 1000 * 0.72)),
+                (mIdx * ts.beats + beatCursor) * beatMs);
+            } else {
+              tok.hits.forEach(h => {
+                scheduleTimer(() => playPercussion(state.instrument),
+                  (mIdx * ts.beats + beatCursor + h) * beatMs);
+              });
+            }
+            beatCursor += tok.beats;
+          });
+        });
+      });
+    }
+
+    function sendComposerToTap() {
+      const info = getComposerMeasuresAndStats();
+      if (info.totalBeats < info.maxBeats) {
+        document.getElementById('composerFeedback').innerHTML = `<span style="color:#d97706;">請先排滿 ${info.maxBeats} 拍，就能送到「跟著拍節奏」挑戰喔！</span>`;
+        return;
+      }
+      switchMode('tap');
+      state.tapMeasures = info.measures;
+      renderTapStaff();
+      document.getElementById('tapFeedback').textContent = '🎨 已載入你的創作節奏！按「▶ 開始」來拍拍看！';
+    }
+
+    /* =====================================================================
+       第 10 區：設定視窗、模式切換與頂部工具列
+       ===================================================================== */
+    function updateTopStatusLine() {
+      document.getElementById('statusSummaryLine').textContent =
+        `遊戲二號 ｜ ${state.timeSig} 拍 ｜ ${state.bpm} BPM ｜ ${state.measureCount} 小節`;
+    }
+
+    function switchMode(mode) {
+      stopPlaybackAndTimers();
+      clearNextRoundTimer();
+      state.mode = mode;
+
+      ['learn', 'tap', 'listen', 'create'].forEach(m => {
+        document.getElementById(`section-${m}`).classList.toggle('hidden', m !== mode);
+        document.getElementById(`tab-${m}`).classList.toggle('active', m === mode);
+      });
+
+      // 除認識圖卡外，皆顯示 1 / 2 / 4 小節切換器
+      document.getElementById('measureSwitcher').classList.toggle('hidden', mode === 'learn');
+
+      if (mode === 'learn') renderLearnMode();
+      if (mode === 'tap') generateTapQuestion();
+      if (mode === 'listen') generateListenQuestion();
+      if (mode === 'create') {
+        renderComposerPalette();
+        renderComposerView();
+      }
+    }
+
+    function setMeasureCount(n) {
+      state.measureCount = n;
+      document.querySelectorAll('#measureSwitcher .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.measures) === n);
+      });
+      updateTopStatusLine();
+      if (state.mode === 'tap') generateTapQuestion();
+      if (state.mode === 'listen') generateListenQuestion();
+      if (state.mode === 'create') renderComposerView();
+    }
+
+    function toggleMonoMode() {
+      state.monoMode = !state.monoMode;
+      document.body.classList.toggle('mono-mode', state.monoMode);
+      const btn = document.getElementById('monoToggleBtn');
+      btn.textContent = state.monoMode ? '⬛ 純黑模式' : '🌈 彩虹輔助';
+      btn.classList.toggle('active', state.monoMode);
+      rerenderActiveMode();
+      renderSettingsRhythmCards();
+    }
+
+    function toggleHintMode() {
+      state.showHints = !state.showHints;
+      const btn = document.getElementById('hintToggleBtn');
+      btn.textContent = state.showHints ? '👀 口訣開' : '🙈 口訣關';
+      btn.classList.toggle('active', state.showHints);
+      rerenderActiveMode();
+    }
+
+    function rerenderActiveMode() {
+      if (state.mode === 'learn') renderLearnMode();
+      if (state.mode === 'tap') renderTapStaff();
+      if (state.mode === 'listen') {
+        const letters = ['A', 'B', 'C'];
+        const container = document.getElementById('listenOptionsContainer');
+        if (state.listenChoices.length === 3) {
+          container.innerHTML = state.listenChoices.map((m, idx) => {
+            const built = buildRhythmSVG(m, { svgIdPrefix: `opt${idx}`, compact: true });
+            return `
+              <button type="button" class="listen-option-card" id="listen-opt-${idx}" onclick="chooseListenOption(${idx})">
+                <div class="option-letter">${letters[idx]}</div>
+                <div class="option-svg-wrap"><svg class="staff-svg" viewBox="${built.viewBox}">${built.innerHTML}</svg></div>
+              </button>
+            `;
+          }).join('');
+        }
+      }
+      if (state.mode === 'create') {
+        renderComposerPalette();
+        renderComposerView();
+      }
+    }
+
+    function openSettingsModal() {
+      stopPlaybackAndTimers();
+      renderSettingsRhythmCards();
+      document.getElementById('tempoSlider').value = state.bpm;
+      document.getElementById('tempoDisplayVal').textContent = `${state.bpm} BPM`;
+      document.querySelectorAll('#timeSigGrid .time-sig-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.ts === state.timeSig);
+      });
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+      updateTopStatusLine();
+      if (state.mode === 'tap') generateTapQuestion();
+      if (state.mode === 'listen') generateListenQuestion();
+      if (state.mode === 'create') {
+        renderComposerPalette();
+        renderComposerView();
+      }
+    }
+
+    function handleBackdropClose(e, modalId) {
+      if (e.target.id === modalId) closeSettingsModal();
+    }
+
+    function setTimeSignature(tsKey) {
+      state.timeSig = tsKey;
+      document.querySelectorAll('#timeSigGrid .time-sig-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.ts === tsKey);
+      });
+      updateTopStatusLine();
+    }
+
+    function setTempo(val) {
+      state.bpm = Math.max(50, Math.min(130, val));
+      document.getElementById('tempoSlider').value = state.bpm;
+      document.getElementById('tempoDisplayVal').textContent = `${state.bpm} BPM`;
+      updateTopStatusLine();
+    }
+
+    function renderSettingsRhythmCards() {
+      const grid = document.getElementById('settingRhythmGrid');
+      grid.innerHTML = TOKEN_ORDER.map(key => {
+        const t = TOKENS[key];
+        const isSelected = state.enabledTokens.has(key);
+        return `
+          <button type="button" class="setting-rhythm-card ${isSelected ? 'selected' : ''}" id="set-card-${key}" onclick="toggleRhythmType('${key}')">
+            <span class="card-check">${isSelected ? '✓' : ''}</span>
+            <div style="height:58px; display:flex; align-items:center; justify-content:center;">
+              ${buildCardSymbolSVG(key)}
+            </div>
+            <div style="font-size:13px; font-weight:900;">${t.name}</div>
+            <div style="font-size:11px; color:var(--muted); font-weight:700;">${t.beats} 拍 · ${t.syllable}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleRhythmType(key) {
+      const warn = document.getElementById('rhythmWarningText');
+      if (state.enabledTokens.has(key)) {
+        // 防呆：至少保留 1 種有聲音的音符
+        const remainingSounding = Array.from(state.enabledTokens).filter(k => k !== key && !TOKENS[k].isRest);
+        if (remainingSounding.length === 0) {
+          const card = document.getElementById(`set-card-${key}`);
+          if (card) {
+            card.classList.remove('shake');
+            void card.offsetWidth;
+            card.classList.add('shake');
+          }
+          warn.textContent = '⚠️ 至少要保留 1 種有聲音的音符喔！';
+          warn.style.color = '#dc2626';
+          return;
+        }
+        state.enabledTokens.delete(key);
+      } else {
+        state.enabledTokens.add(key);
+      }
+      warn.textContent = '至少保留 1 種音符';
+      warn.style.color = 'var(--muted)';
+      renderSettingsRhythmCards();
+    }
+
+    /* =====================================================================
+       第 11 區：20 題完成全螢幕煙火慶祝動畫
+       ===================================================================== */
+    function startFireworks() {
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#f59e0b', '#ef4444', '#22c55e', '#3b82f6', '#ec4899', '#a855f7'];
+
+      function burst() {
+        const cx = canvas.width * (0.2 + Math.random() * 0.6);
+        const cy = canvas.height * (0.18 + Math.random() * 0.4);
+        const col = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 36; i++) {
+          const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.15;
+          const speed = 2.2 + Math.random() * 4.5;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            color: col,
+            size: 3 + Math.random() * 3
+          });
+        }
+      }
+
+      burst();
+      const burstTimer = setInterval(burst, 750);
+      canvas.dataset.burstTimer = burstTimer;
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.018;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        fireworksAnimId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function stopFireworks() {
+      const canvas = document.getElementById('fireworksCanvas');
+      if (canvas.dataset.burstTimer) {
+        clearInterval(Number(canvas.dataset.burstTimer));
+        delete canvas.dataset.burstTimer;
+      }
+      if (fireworksAnimId) {
+        cancelAnimationFrame(fireworksAnimId);
+        fireworksAnimId = null;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    /* =====================================================================
+       第 12 區：事件綁定與初始化
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      // 首次觸控解鎖行動裝置音訊
+      window.addEventListener('pointerdown', () => ensureAudio(), { once: true });
+
+      // 鼓面低延遲 pointerdown 觸發
+      const drumBtn = document.getElementById('drumPadBtn');
+      drumBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleUserDrumTap();
+      });
+
+      // 電腦空白鍵拍節奏
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && state.mode === 'tap' && !e.repeat) {
+          if (document.getElementById('settingsModal').classList.contains('hidden') &&
+              document.getElementById('summaryModal').classList.contains('hidden')) {
+            e.preventDefault();
+            handleUserDrumTap();
+          }
+        }
+      });
+
+      updateTopStatusLine();
+      renderBearCompanion();
+      switchMode('learn');
+    });
+  </script>
+</body>
+</html>
