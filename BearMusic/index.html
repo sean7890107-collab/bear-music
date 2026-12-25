@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>熊先生音樂樂園</title>
+
+    <!-- ==========================================
+         PWA (漸進式網頁應用程式) 必要設定標籤
+         ========================================== -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FFF8E7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="熊先生音樂樂園">
+    <link rel="apple-touch-icon" href="icon.png">
+
+    <!-- 載入圓潤可愛的繁體中文字體 (Zen Maru Gothic & Noto Sans TC) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- 自訂 Tailwind 設定與繪本風動畫 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        rounded: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFF8E7',
+                        'candy-pink': '#FF8FAB',
+                        'candy-pink-dark': '#FB6F92',
+                        'sky-blue': '#72C8FF',
+                        'sky-blue-dark': '#4AA8F0',
+                        'warm-orange': '#FFB347',
+                        'warm-orange-dark': '#F2941D',
+                        'bear-brown': '#8D5B4C',
+                        'text-dark': '#4A3728',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            background-color: #FFF8E7;
+            color: #4A3728;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 背景飄動音符動畫 */
+        @keyframes floatNote {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0.35;
+            }
+            50% {
+                transform: translateY(-22px) rotate(12deg);
+                opacity: 0.65;
+            }
+            100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0.35;
+            }
+        }
+
+        .floating-note {
+            animation: floatNote 6s ease-in-out infinite;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* 小熊吉祥物輕微彈跳動畫 */
+        @keyframes bearBounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .bear-mascot {
+            animation: bearBounce 3.2s ease-in-out infinite;
+        }
+
+        /* 遊戲卡片柔和彈跳回饋 */
+        .game-card {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-6px) scale(1.01);
+        }
+
+        .game-card:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        /* 立體糖果按鈕效果 */
+        .btn-3d {
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.15) !important;
+        }
+
+        /* 彈窗淡入動畫 */
+        @keyframes modalPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-animate {
+            animation: modalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-candy-pink/30">
+
+    <!-- ==========================================
+         背景飄動的可愛音符裝飾
+         ========================================== -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+        <span class="floating-note absolute top-[8%] left-[6%] text-4xl sm:text-5xl text-candy-pink" style="animation-delay: 0s;">♪</span>
+        <span class="floating-note absolute top-[18%] right-[8%] text-5xl sm:text-6xl text-sky-blue" style="animation-delay: 1.5s;">♫</span>
+        <span class="floating-note absolute top-[45%] left-[3%] text-4xl text-warm-orange" style="animation-delay: 3s;">♩</span>
+        <span class="floating-note absolute bottom-[22%] right-[5%] text-5xl text-candy-pink" style="animation-delay: 2.2s;">♬</span>
+        <span class="floating-note absolute bottom-[10%] left-[12%] text-4xl text-sky-blue" style="animation-delay: 4s;">♪</span>
+        <span class="floating-note absolute top-[62%] right-[14%] text-3xl text-warm-orange" style="animation-delay: 0.8s;">♫</span>
+    </div>
+
+    <!-- ==========================================
+         主內容區塊
+         ========================================== -->
+    <main class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 flex-grow">
+
+        <!-- 頂部標題與可愛小熊吉祥物 -->
+        <header class="text-center mb-10 sm:mb-12">
+            <!-- 原創 SVG：戴著藍色耳機、拿著音符微笑的小熊 -->
+            <div class="inline-block bear-mascot mb-3">
+                <svg class="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-md" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="戴著耳機的熊先生吉祥物">
+                    <!-- 耳機頭帶 -->
+                    <path d="M32 76C32 42 52 20 80 20C108 20 128 42 128 76" stroke="#72C8FF" stroke-width="11" stroke-linecap="round"/>
+                    <!-- 小熊左耳與右耳 -->
+                    <circle cx="44" cy="48" r="18" fill="#A67153"/>
+                    <circle cx="44" cy="48" r="10" fill="#F3C6A5"/>
+                    <circle cx="116" cy="48" r="18" fill="#A67153"/>
+                    <circle cx="116" cy="48" r="10" fill="#F3C6A5"/>
+                    <!-- 小熊臉部 -->
+                    <circle cx="80" cy="86" r="46" fill="#B57E5D"/>
+                    <!-- 耳機左右耳罩 -->
+                    <rect x="22" y="64" width="16" height="34" rx="8" fill="#FF8FAB" stroke="#FFFFFF" stroke-width="3"/>
+                    <rect x="122" y="64" width="16" height="34" rx="8" fill="#FF8FAB" stroke="#FFFFFF" stroke-width="3"/>
+                    <!-- 嘴巴周圍淺色區塊 -->
+                    <ellipse cx="80" cy="98" rx="20" ry="15" fill="#FDE6D2"/>
+                    <!-- 眼睛 -->
+                    <circle cx="62" cy="80" r="5" fill="#4A3728"/>
+                    <circle cx="60.5" cy="78.5" r="1.8" fill="#FFFFFF"/>
+                    <circle cx="98" cy="80" r="5" fill="#4A3728"/>
+                    <circle cx="96.5" cy="78.5" r="1.8" fill="#FFFFFF"/>
+                    <!-- 腮紅 -->
+                    <ellipse cx="50" cy="92" rx="7" ry="4.5" fill="#FF8FAB" opacity="0.7"/>
+                    <ellipse cx="110" cy="92" rx="7" ry="4.5" fill="#FF8FAB" opacity="0.7"/>
+                    <!-- 鼻子與微笑 -->
+                    <ellipse cx="80" cy="91" rx="6.5" ry="4.5" fill="#4A3728"/>
+                    <path d="M72 99C74.5 103.5 85.5 103.5 88 99" stroke="#4A3728" stroke-width="3.2" stroke-linecap="round"/>
+                    <!-- 飄在旁邊的小音符 -->
+                    <g transform="translate(118, 12) rotate(12)">
+                        <circle cx="8" cy="22" r="5.5" fill="#FFB347"/>
+                        <path d="M12.5 22V5L23 2V10L12.5 13" stroke="#FFB347" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="#FFB347"/>
+                    </g>
+                </svg>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black tracking-wide text-text-dark drop-shadow-sm mb-3">
+                熊先生音樂樂園
+            </h1>
+            <p class="inline-block bg-white/80 backdrop-blur-sm border-2 border-warm-orange/40 text-text-dark/80 text-base sm:text-lg font-bold px-5 py-2 rounded-full shadow-sm">
+                今天想練習哪一個音樂挑戰呢？ ✨
+            </p>
+        </header>
+
+        <!-- ==========================================
+             遊戲卡片區（手機單欄、平板雙欄、電腦三欄）
+             ========================================== -->
+        <section aria-label="音樂遊戲列表" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+
+            <!-- ==========================================
+                 未來新增遊戲：複製這段卡片即可
+                 ========================================== -->
+            <!-- 卡片 1：熊先生音樂練習 -->
+            <a href="games/rainbow_scale_adventure.html" class="game-card group bg-white rounded-[2rem] p-6 border-4 border-candy-pink/40 shadow-[0_10px_25px_rgba(255,143,171,0.18)] flex flex-col justify-between text-left focus:outline-none focus:ring-4 focus:ring-candy-pink/50">
+                <div>
+                    <!-- 遊戲圖示區：彩虹鋼琴鍵與高音譜記號 -->
+                    <div class="w-full h-40 rounded-3xl bg-gradient-to-br from-[#FFF0F4] to-[#FFE3EC] flex items-center justify-center mb-5 relative overflow-hidden">
+                        <svg class="w-32 h-32 group-hover:scale-105 transition-transform duration-300" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 彩虹鋼琴底座 -->
+                            <rect x="14" y="54" width="112" height="52" rx="12" fill="#FFFFFF" stroke="#FF8FAB" stroke-width="4"/>
+                            <!-- 彩虹琴鍵 -->
+                            <rect x="20" y="60" width="16" height="40" rx="4" fill="#FF6B6B"/>
+                            <rect x="38" y="60" width="16" height="40" rx="4" fill="#FFB347"/>
+                            <rect x="56" y="60" width="16" height="40" rx="4" fill="#FFD93D"/>
+                            <rect x="74" y="60" width="16" height="40" rx="4" fill="#6BCB77"/>
+                            <rect x="92" y="60" width="16" height="40" rx="4" fill="#4D96FF"/>
+                            <rect x="110" y="60" width="10" height="40" rx="4" fill="#9D65C9"/>
+                            <!-- 黑鍵 -->
+                            <rect x="32" y="58" width="10" height="22" rx="3" fill="#4A3728"/>
+                            <rect x="50" y="58" width="10" height="22" rx="3" fill="#4A3728"/>
+                            <rect x="86" y="58" width="10" height="22" rx="3" fill="#4A3728"/>
+                            <rect x="104" y="58" width="10" height="22" rx="3" fill="#4A3728"/>
+                            <!-- 可愛簡化高音譜記號 / 音符裝飾 -->
+                            <circle cx="70" cy="28" r="16" fill="#FF8FAB" opacity="0.2"/>
+                            <text x="70" y="39" text-anchor="middle" font-size="34" fill="#FB6F92" font-weight="bold">𝄞</text>
+                        </svg>
+                    </div>
+
+                    <!-- 標籤 -->
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <span class="px-3 py-1 text-xs sm:text-sm font-bold rounded-full bg-[#FFE5EC] text-[#D94E72]">認音符</span>
+                        <span class="px-3 py-1 text-xs sm:text-sm font-bold rounded-full bg-[#FFF2D6] text-[#C87A14]">鋼琴鍵盤</span>
+                    </div>
+
+                    <!-- 標題與說明 -->
+                    <h2 class="text-2xl font-black text-text-dark mb-2">熊先生音樂練習</h2>
+                    <p class="text-text-dark/75 text-sm sm:text-base leading-relaxed mb-6">
+                        跟著熊先生認識五線譜，彈出彩虹般的音階！
+                    </p>
+                </div>
+
+                <!-- 立體開始按鈕 -->
+                <div class="btn-3d w-full py-3.5 px-5 rounded-2xl bg-candy-pink hover:bg-candy-pink-dark text-white font-black text-lg text-center shadow-[0_5px_0_0_#E05276] flex items-center justify-center gap-2">
+                    <span>開始挑戰</span>
+                    <span class="text-sm">▶</span>
+                </div>
+            </a>
+
+            <!-- 卡片 2：節奏小達人 -->
+            <a href="games/rhythm_adventure.html" class="game-card group bg-white rounded-[2rem] p-6 border-4 border-sky-blue/45 shadow-[0_10px_25px_rgba(114,200,255,0.2)] flex flex-col justify-between text-left focus:outline-none focus:ring-4 focus:ring-sky-blue/50">
+                <div>
+                    <!-- 遊戲圖示區：小鼓與八分音符 -->
+                    <div class="w-full h-40 rounded-3xl bg-gradient-to-br from-[#EDF8FF] to-[#D9F0FF] flex items-center justify-center mb-5 relative overflow-hidden">
+                        <svg class="w-32 h-32 group-hover:scale-105 transition-transform duration-300" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 鼓棒 -->
+                            <line x1="34" y1="30" x2="66" y2="54" stroke="#C68B59" stroke-width="5" stroke-linecap="round"/>
+                            <circle cx="32" cy="29" r="5" fill="#FFB347"/>
+                            <line x1="106" y1="30" x2="74" y2="54" stroke="#C68B59" stroke-width="5" stroke-linecap="round"/>
+                            <circle cx="108" cy="29" r="5" fill="#FFB347"/>
+                            <!-- 小鼓主體 -->
+                            <rect x="30" y="54" width="80" height="44" rx="10" fill="#72C8FF" stroke="#4AA8F0" stroke-width="4"/>
+                            <!-- 鼓身鋸齒花紋 -->
+                            <path d="M32 68L48 92L64 68L80 92L96 68L108 86" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- 鼓面 -->
+                            <ellipse cx="70" cy="54" rx="40" ry="12" fill="#FFF8E7" stroke="#FFB347" stroke-width="4"/>
+                            <!-- 跳躍的八分音符 -->
+                            <text x="110" y="50" font-size="26" fill="#4AA8F0" font-weight="bold">♫</text>
+                        </svg>
+                    </div>
+
+                    <!-- 標籤 -->
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <span class="px-3 py-1 text-xs sm:text-sm font-bold rounded-full bg-[#E0F3FF] text-[#1D7AC4]">拍節奏</span>
+                        <span class="px-3 py-1 text-xs sm:text-sm font-bold rounded-full bg-[#E8F8E8] text-[#2E8B57]">聽音創作</span>
+                    </div>
+
+                    <!-- 標題與說明 -->
+                    <h2 class="text-2xl font-black text-text-dark mb-2">節奏小達人</h2>
+                    <p class="text-text-dark/75 text-sm sm:text-base leading-relaxed mb-6">
+                        跟著拍子動手打節奏，還能自己創作節奏卡喔！
+                    </p>
+                </div>
+
+                <!-- 立體開始按鈕 -->
+                <div class="btn-3d w-full py-3.5 px-5 rounded-2xl bg-sky-blue hover:bg-sky-blue-dark text-white font-black text-lg text-center shadow-[0_5px_0_0_#3690D9] flex items-center justify-center gap-2">
+                    <span>開始挑戰</span>
+                    <span class="text-sm">▶</span>
+                </div>
+            </a>
+
+            <!-- 卡片 3：神秘新遊戲（敬請期待） -->
+            <div class="bg-white/60 backdrop-blur-sm rounded-[2rem] p-6 border-4 border-dashed border-warm-orange/50 flex flex-col justify-between text-center select-none">
+                <div>
+                    <!-- 神秘禮物盒與音符 SVG -->
+                    <div class="w-full h-40 rounded-3xl bg-warm-orange/10 flex items-center justify-center mb-5">
+                        <svg class="w-28 h-28 opacity-85" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 禮物盒本體 -->
+                            <rect x="26" y="50" width="68" height="50" rx="10" fill="#FFE0A3" stroke="#FFB347" stroke-width="4"/>
+                            <!-- 禮物盒蓋子 -->
+                            <rect x="20" y="38" width="80" height="16" rx="6" fill="#FFB347"/>
+                            <!-- 緞帶 -->
+                            <rect x="54" y="38" width="12" height="62" fill="#FF8FAB"/>
+                            <!-- 問號 -->
+                            <text x="60" y="28" text-anchor="middle" font-size="28" fill="#F2941D" font-weight="900">?</text>
+                        </svg>
+                    </div>
+
+                    <div class="flex justify-center gap-2 mb-3">
+                        <span class="px-3 py-1 text-xs sm:text-sm font-bold rounded-full bg-warm-orange/20 text-warm-orange-dark">敬請期待</span>
+                    </div>
+
+                    <h2 class="text-2xl font-black text-text-dark/70 mb-2">神秘新遊戲</h2>
+                    <p class="text-text-dark/55 text-sm sm:text-base leading-relaxed mb-6">
+                        熊先生正在準備更多好玩的音樂小挑戰，敬請期待喔！
+                    </p>
+                </div>
+
+                <div class="w-full py-3.5 px-5 rounded-2xl bg-warm-orange/20 text-warm-orange-dark font-bold text-base text-center">
+                    新遊戲準備中... 🎵
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ==========================================
+         底部操作區：如何變成手機 App 按鈕
+         ========================================== -->
+    <footer class="relative z-10 w-full py-6 px-4 text-center">
+        <div class="flex flex-col items-center gap-3">
+            <button id="openInstallModalBtn" type="button" class="btn-3d inline-flex items-center gap-2 bg-white hover:bg-warm-orange/10 text-text-dark font-bold text-sm sm:text-base px-6 py-3 rounded-full border-2 border-warm-orange/60 shadow-[0_4px_0_0_rgba(242,148,29,0.25)] cursor-pointer focus:outline-none focus:ring-4 focus:ring-warm-orange/40">
+                <span>📱</span>
+                <span>如何變成手機 App？</span>
+            </button>
+            <p class="text-xs text-text-dark/50 font-medium">
+                © 熊先生音樂樂園・專為小小音樂家設計
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==========================================
+         教學彈窗：如何加入手機主畫面 (PWA 安裝指引)
+         ========================================== -->
+    <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-text-dark/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-animate bg-cream w-full max-w-md rounded-[2rem] border-4 border-warm-orange/60 shadow-2xl p-6 sm:p-7 relative max-h-[90vh] overflow-y-auto">
+            <!-- 關閉按鈕 -->
+            <button id="closeInstallModalBtn" type="button" aria-label="關閉視窗" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white hover:bg-candy-pink/20 text-text-dark font-black text-xl flex items-center justify-center shadow-sm transition-colors cursor-pointer">
+                ✕
+            </button>
+
+            <div class="text-center mb-5">
+                <div class="text-4xl mb-2">📱✨</div>
+                <h3 id="modalTitle" class="text-2xl font-black text-text-dark">把樂園變成手機 App！</h3>
+                <p class="text-sm text-text-dark/70 mt-1">加到桌面後就能全螢幕遊玩，像真正的 App 一樣方便喔！</p>
+            </div>
+
+            <!-- 若瀏覽器支援 beforeinstallprompt，顯示一鍵安裝區塊 -->
+            <div id="directInstallSection" class="hidden mb-5 p-4 rounded-2xl bg-gradient-to-r from-candy-pink/20 to-warm-orange/20 border-2 border-candy-pink/40 text-center">
+                <p class="text-sm font-bold text-text-dark mb-3">你的裝置支援直接安裝！</p>
+                <button id="directInstallBtn" type="button" class="btn-3d w-full py-3 px-4 rounded-xl bg-candy-pink hover:bg-candy-pink-dark text-white font-black text-base shadow-[0_4px_0_0_#E05276] cursor-pointer">
+                    ⬇️ 一鍵安裝到桌面
+                </button>
+            </div>
+
+            <!-- iOS Safari 教學步驟 -->
+            <div class="bg-white rounded-2xl p-4 mb-4 border-2 border-sky-blue/30">
+                <h4 class="font-black text-base text-sky-blue-dark flex items-center gap-2 mb-2">
+                    <span>🍎</span> iPhone / iPad（使用 Safari）
+                </h4>
+                <ol class="text-sm text-text-dark/85 space-y-2 list-decimal list-inside leading-relaxed">
+                    <li>點擊瀏覽器下方的 <strong>「分享」</strong> 圖示（方框加上向上箭頭 <span class="inline-block px-1.5 py-0.5 bg-gray-100 rounded text-xs font-bold">⎋</span>）。</li>
+                    <li>往下滑動選單，點擊 <strong>「加入主畫面」</strong>。</li>
+                    <li>點擊右上角 <strong>「新增」</strong>，桌面就會出現熊先生圖示囉！</li>
+                </ol>
+            </div>
+
+            <!-- Android Chrome 教學步驟 -->
+            <div class="bg-white rounded-2xl p-4 mb-5 border-2 border-warm-orange/30">
+                <h4 class="font-black text-base text-warm-orange-dark flex items-center gap-2 mb-2">
+                    <span>🤖</span> Android 手機 / 平板（使用 Chrome）
+                </h4>
+                <ol class="text-sm text-text-dark/85 space-y-2 list-decimal list-inside leading-relaxed">
+                    <li>點擊瀏覽器右上角的 <strong>「選單」</strong> 圖示（三個點 <span class="inline-block px-1.5 py-0.5 bg-gray-100 rounded text-xs font-bold">⋮</span>）。</li>
+                    <li>選擇 <strong>「加到主畫面」</strong> 或 <strong>「安裝應用程式」</strong>。</li>
+                    <li>點擊 <strong>「安裝 / 新增」</strong> 就完成囉！</li>
+                </ol>
+            </div>
+
+            <button id="confirmCloseBtn" type="button" class="btn-3d w-full py-3 rounded-2xl bg-warm-orange hover:bg-warm-orange-dark text-white font-black text-base shadow-[0_4px_0_0_#D98216] cursor-pointer">
+                我知道了！
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         JavaScript：彈窗控制與 PWA 安裝事件監聽
+         ========================================== -->
+    <script>
+        (function () {
+            const modal = document.getElementById('installModal');
+            const openBtn = document.getElementById('openInstallModalBtn');
+            const closeBtn = document.getElementById('closeInstallModalBtn');
+            const confirmCloseBtn = document.getElementById('confirmCloseBtn');
+            const directInstallSection = document.getElementById('directInstallSection');
+            const directInstallBtn = document.getElementById('directInstallBtn');
+
+            let deferredPrompt = null;
+
+            // 開啟教學視窗
+            function openModal() {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            // 關閉教學視窗
+            function closeModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            openBtn.addEventListener('click', openModal);
+            closeBtn.addEventListener('click', closeModal);
+            confirmCloseBtn.addEventListener('click', closeModal);
+
+            // 點擊背景遮罩關閉視窗
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+
+            // 按下 ESC 鍵關閉視窗
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
+            // 監聽瀏覽器的 beforeinstallprompt 事件（支援 Android Chrome / 電腦版 Edge & Chrome）
+            window.addEventListener('beforeinstallprompt', function (event) {
+                event.preventDefault();
+                deferredPrompt = event;
+                // 顯示一鍵安裝按鈕區塊
+                directInstallSection.classList.remove('hidden');
+            });
+
+            // 點擊一鍵安裝按鈕
+            directInstallBtn.addEventListener('click', async function () {
+                if (!deferredPrompt) return;
+                try {
+                    deferredPrompt.prompt();
+                    await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                    directInstallSection.classList.add('hidden');
+                    closeModal();
+                } catch (err) {
+                    console.error('PWA 安裝提示發生錯誤:', err);
+                }
+            });
+
+            // 若使用者已完成安裝，隱藏一鍵安裝按鈕
+            window.addEventListener('appinstalled', function () {
+                deferredPrompt = null;
+                directInstallSection.classList.add('hidden');
+            });
+        })();
+    </script>
+</body>
+</html>
